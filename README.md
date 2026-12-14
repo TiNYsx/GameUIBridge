@@ -98,7 +98,6 @@ The full list of planned placeholders and commands is in **[docs/GAP_REPORT.md](
 - [ ] **Cosmetics** (CosmeticsCore / HMCC / MythicCosmetics) — ownership placeholders, dye command
 - [ ] **MCPets** — summon / dismiss as the player
 - [ ] **DailyRewards, BankPlus, BetterRTP** — state placeholders
-- [ ] Profile card — player stats and social links
 
 See **[docs/GAP_REPORT.md](docs/GAP_REPORT.md)** for every function GameUI can't do today and how the bridge fixes it.
 

@@ -22,13 +22,6 @@ modules:
   dailyrewards: { enabled: true }
   bankplus: { enabled: true }
   betterrtp: { enabled: true }
-  profile:
-    enabled: true
-    links:
-      x: "https://x.com/"
-      youtube: "https://www.youtube.com/@ErocavonticCreation"
-      facebook: "https://www.facebook.com/erocavontic/"
-      tiktok: "https://www.tiktok.com/"
 
 # %gub_perm_<alias>% -> yes / no  (GameUI can't pass permission names with dots to PlaceholderAPI)
 permission-aliases:

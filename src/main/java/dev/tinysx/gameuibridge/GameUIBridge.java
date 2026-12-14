@@ -16,7 +16,7 @@ public final class GameUIBridge extends JavaPlugin {
         modules = new ModuleManager(this, List.of(
                 new BattlePassModule(), new JobsModule(), new ODailyQuestsModule(), new EconomyShopModule(),
                 new CosmeticsCoreModule(), new HMCCosmeticsModule(), new MythicCosmeticsModule(), new MCPetsModule(),
-                new DailyRewardsModule(), new BankPlusModule(), new BetterRTPModule(), new ProfileModule(),
+                new DailyRewardsModule(), new BankPlusModule(), new BetterRTPModule(),
                 new PermissionModule()));
         modules.enableAll();
         new BridgeExpansion(this, modules).register();

@@ -85,7 +85,7 @@ Legend: 🔴 player is sent to a vanilla menu / chat · 🟠 works, but through 
 |---|---|---|---|
 | UI-1 | 🟠 `actions.consoleCommands: true` required | Shop buy, pet summon, HMCC apply run as console. | Every action becomes a `/gub` player command → console commands can be turned off. |
 | UI-2 | 🟡 Permissions with dots | Hover / SET_VALUE workaround. | `%gub_perm_<alias>%` with aliases in config (`vip: group.vip`). |
-| UI-3 | 🔴 **Profile card** (new art) | No plugin behind it. | Profile module: playtime, join date, kills, money, points, jobs, pass tier; social buttons from config (`/gub profile link <x|youtube|facebook|tiktok>` sends a clickable link in chat). |
+| UI-3 | ✅ **Profile card** | Done in GameUI alone (no bridge needed): `/profile [player]`, LuckPerms rank, money, points, jobs level, playtime, pass tier; social buttons = the server's links in GameUI `variables.yml`. | — |
 | UI-4 | 🟠 Screens rebuilt after config edits | Lists (shop items, quests, rewards, pets) are baked when screens are built. | Live list placeholders (`…_count`, `…_<n>_…`) so screens only need rebuilding when the layout changes. |
 
 ---
