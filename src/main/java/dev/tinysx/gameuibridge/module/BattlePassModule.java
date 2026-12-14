@@ -154,8 +154,8 @@ public final class BattlePassModule implements BridgeModule {
         if (done) progress = required;
         return switch (field) {
             case "name" -> strip(q.getName());
-            case "progress" -> progress.min(required).stripTrailingZeros().toPlainString();
-            case "required" -> required.stripTrailingZeros().toPlainString();
+            case "progress" -> progress.min(required).setScale(0, java.math.RoundingMode.DOWN).toPlainString();   // whole numbers: 257.5 -> 257
+            case "required" -> required.setScale(0, java.math.RoundingMode.UP).toPlainString();
             case "percent" -> required.signum() == 0 ? "100"
                     : String.valueOf(progress.min(required).multiply(java.math.BigDecimal.valueOf(100)).divide(required, java.math.RoundingMode.DOWN).intValue());
             case "done" -> yes(done);
