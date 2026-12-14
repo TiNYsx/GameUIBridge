@@ -23,6 +23,10 @@ import static dev.tinysx.gameuibridge.util.Text.yes;
  */
 public final class MCPetsModule implements BridgeModule {
 
+    private dev.tinysx.gameuibridge.GameUIBridge plugin;
+
+    @Override public void enable(dev.tinysx.gameuibridge.GameUIBridge plugin) { this.plugin = plugin; }
+
     @Override public String id() { return "pets"; }
     @Override public String configKey() { return "mcpets"; }
     @Override public String requiredPlugin() { return "MCPets"; }
@@ -58,7 +62,11 @@ public final class MCPetsModule implements BridgeModule {
                 }
                 Pet pet = Pet.getFromId(args[1]);
                 if (pet == null) return true;
-                pet.copy().spawnWithMessage(player);   // MCPets checks the permission and sends its own messages
+                // A few ticks later: a GameUI screen that was just closed gives the player back their real position first,
+                // otherwise MCPets sees the owner "far away", keeps teleporting the pet and revokes it.
+                org.bukkit.Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                    if (player.isOnline() && !isActive(player, args[1])) pet.copy().spawnWithMessage(player);   // MCPets' own checks + messages
+                }, 5L);
             }
             case "dismiss" -> dismiss(player, null);
             default -> {
