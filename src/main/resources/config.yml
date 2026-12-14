@@ -15,11 +15,8 @@ modules:
   economyshopgui: { enabled: true }
   cosmeticscore: { enabled: true }
   hmccosmetics: { enabled: true }
-  mythiccosmetics: { enabled: true }
   mcpets: { enabled: true }
   dailyrewards: { enabled: true }
-  bankplus: { enabled: true }
-  betterrtp: { enabled: true }
 
 # %gub_perm_<alias>% -> yes / no  (GameUI can't pass permission names with dots to PlaceholderAPI)
 permission-aliases:

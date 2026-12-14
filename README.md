@@ -8,7 +8,7 @@
 ![Java](https://img.shields.io/badge/Java-21-orange?style=flat-square)
 ![GameUI](https://img.shields.io/badge/GameUI-0.0.35.1-8A2BE2?style=flat-square)
 ![PlaceholderAPI](https://img.shields.io/badge/PlaceholderAPI-required-brightgreen?style=flat-square)
-![Status](https://img.shields.io/badge/status-in%20development-yellow?style=flat-square)
+![Version](https://img.shields.io/badge/version-0.1.0-brightgreen?style=flat-square)
 
 *By tinysx — works with any GameUI screens*
 
@@ -45,16 +45,14 @@ claiming a battle pass tier, handing in a quest, dyeing a cosmetic, buying an en
 | EconomyShopGUI | 7.3.4 | `economyshopgui` | ✅ buy / sell with ESGUI's rules |
 | CosmeticsCore | 1.3.16 | `cosmeticscore` | ✅ owned, worn, dye |
 | HMCCosmetics + HibiscusCommons | 2.9.2 / 0.9.3 | `hmccosmetics` | ✅ owned, worn, dye in one step |
-| MythicCosmetics + MythicMobs | 5.14.0 / 5.14.0 | `mythiccosmetics` | 🟡 planned — ownership |
 | MCPets | 4.2.1 | `mcpets` | ✅ summon as the player |
 | DailyRewards | 2.14.0 | `dailyrewards` | ✅ ready / premium (language-proof) |
-| BankPlus | 6.4 | `bankplus` | 🟡 planned — upgrade requirements |
-| BetterRTP | 3.6.13 | `betterrtp` | 🟡 planned — cooldown & world states |
 | PlayerPoints | 3.3.5 | — | ✅ works through PlaceholderAPI already |
+| MythicCosmetics, BankPlus, BetterRTP | 5.14.0, 6.4, 3.6.13 | — | ✅ no module needed: their own commands and placeholders already cover everything a screen needs |
 
 **Test server:** Paper 26.3 (build 262) · GameUI 0.0.35.1 · PlaceholderAPI 2.12.3 · Nexo 1.30 · Vault · CMI 9.8.11.3
 
-Legend: ✅ works · 🟡 planned · 🔵 in progress
+
 
 ---
 
@@ -115,7 +113,7 @@ Placeholders start with `%gub_<module>_…%`, commands with `/gub <module> …`.
 | CosmeticsCore | `/gub cmc dye <id> <#RRGGBB>` | `%gub_cmc_<owned\|worn\|color>_<id>%` |
 | HMCCosmetics | `/gub hmcc dye <id> <#RRGGBB>` | `%gub_hmcc_<owned\|worn>_<id>%` |
 
-The other planned placeholders and commands are in **[docs/GAP_REPORT.md](docs/GAP_REPORT.md)**.
+📖 **Full documentation: [wiki/](wiki/Home.md)** (every command, placeholder and a ready-to-copy screen example per plugin).
 
 ---
 
@@ -124,14 +122,12 @@ The other planned placeholders and commands are in **[docs/GAP_REPORT.md](docs/G
 - [x] Core: module loader, PlaceholderAPI expansion, `/gub` command, config, permissions
 - [x] **BattlePass** — tier states, click to claim, claim all, click to unlock premium
 - [x] **BattlePass** — quest progress (weekly + daily)
-- [ ] **BattlePass** — leaderboard
 - [x] **EconomyShopGUI** — buy / sell any item with ESGUI's own prices, stock and limits
 - [x] **Jobs** — quest list with progress, inside GameUI
 - [x] **O'DailyQuests** — deliver items for GET quests
 - [x] **Cosmetics** (CosmeticsCore / HMCC) — ownership placeholders, dye command
 - [x] **MCPets** — summon / dismiss as the player
 - [x] **DailyRewards** — ready / premium placeholders
-- [ ] **BankPlus, BetterRTP** — state placeholders
 
 See **[docs/GAP_REPORT.md](docs/GAP_REPORT.md)** for every function GameUI can't do today and how the bridge fixes it.
 

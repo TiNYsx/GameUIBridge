@@ -24,11 +24,8 @@ public final class GameUIBridge extends JavaPlugin {
         add(found, "EconomyShopGUI", EconomyShopModule::new);
         add(found, "CosmeticsCore", CosmeticsCoreModule::new);
         add(found, "HMCCosmetics", HMCCosmeticsModule::new);
-        add(found, "MythicCosmetics", MythicCosmeticsModule::new);
         add(found, "MCPets", MCPetsModule::new);
         add(found, "DailyRewards", DailyRewardsModule::new);
-        add(found, "BankPlus", BankPlusModule::new);
-        add(found, "BetterRTP", BetterRTPModule::new);
         add(found, null, PermissionModule::new);
         modules = new ModuleManager(this, found);
         modules.enableAll();

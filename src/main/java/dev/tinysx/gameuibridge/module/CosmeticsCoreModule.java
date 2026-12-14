@@ -14,7 +14,7 @@ import static dev.tinysx.gameuibridge.util.Text.yes;
 /**
  * CosmeticsCore -> GameUI.
  * <ul>
- *   <li>{@code /gub cmc dye <id> <#RRGGBB>} - dye a worn, dyeable cosmetic (no dye menu)</li>
+ *   <li>{@code /gub cmc dye <id> <#RRGGBB>} - dye a worn, dyeable cosmetic (no dye menu); one just put on is dyed a moment later</li>
  *   <li>{@code %gub_cmc_owned_<id>%} - yes / no (CosmeticsCore's wear permission)</li>
  *   <li>{@code %gub_cmc_worn_<id>%} - yes / no; {@code %gub_cmc_color_<id>%} - #RRGGBB of a worn cosmetic</li>
  * </ul>
@@ -22,6 +22,10 @@ import static dev.tinysx.gameuibridge.util.Text.yes;
 public final class CosmeticsCoreModule implements BridgeModule {
 
     private static final String WEAR = "cosmeticscore.user.cosmetics.wear.";
+
+    private dev.tinysx.gameuibridge.GameUIBridge plugin;
+
+    @Override public void enable(dev.tinysx.gameuibridge.GameUIBridge plugin) { this.plugin = plugin; }
 
     @Override public String id() { return "cmc"; }
     @Override public String configKey() { return "cosmeticscore"; }
@@ -48,15 +52,25 @@ public final class CosmeticsCoreModule implements BridgeModule {
     @Override
     public boolean action(Player player, String[] args) {
         if (args.length < 3 || !args[0].equalsIgnoreCase("dye")) return false;
-        CosmeticAccessor a = worn(player, args[1]);
         int rgb = Colors.parse(args[2]);
-        if (a != null && a.isDyeable() && rgb >= 0) a.setColor(rgb);
+        if (rgb < 0 || !player.hasPermission("cosmeticscore.user.command.dye")) return true;   // same permission as CosmeticsCore's dye menu
+        if (!dye(player, args[1], rgb) && plugin != null) {
+            // just put on by the same click: CosmeticsCore needs a moment before it is listed as worn
+            org.bukkit.Bukkit.getScheduler().runTaskLater(plugin, () -> dye(player, args[1], rgb), 5L);
+        }
         return true;
     }
 
     @Override
     public List<String> tabComplete(Player player, String[] args) {
         return args.length == 1 ? List.of("dye") : List.of();
+    }
+
+    private static boolean dye(Player p, String id, int rgb) {
+        CosmeticAccessor a = p.isOnline() ? worn(p, id) : null;
+        if (a == null) return false;
+        if (a.isDyeable()) a.setColor(rgb);
+        return true;
     }
 
     private static CosmeticAccessor worn(Player p, String id) {
