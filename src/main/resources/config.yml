@@ -1,0 +1,39 @@
+# GameUI Bridge - every module is on by default and only loads when its plugin is installed.
+modules:
+  battlepass:
+    enabled: true
+    # Click to unlock the premium pass from a GameUI screen (BP-4). currency: vault | playerpoints | battlepass
+    unlock-premium:
+      enabled: false
+      price: 50000
+      currency: vault
+    # Buy the next tier (BP-5)
+    buy-tier:
+      enabled: false
+      price: 5000
+      currency: vault
+  jobs: { enabled: true }
+  odailyquests: { enabled: true }
+  economyshopgui: { enabled: true }
+  cosmeticscore: { enabled: true }
+  hmccosmetics: { enabled: true }
+  mythiccosmetics: { enabled: true }
+  mcpets: { enabled: true }
+  dailyrewards: { enabled: true }
+  bankplus: { enabled: true }
+  betterrtp: { enabled: true }
+  profile:
+    enabled: true
+    links:
+      x: "https://x.com/"
+      youtube: "https://www.youtube.com/@ErocavonticCreation"
+      facebook: "https://www.facebook.com/erocavontic/"
+      tiktok: "https://www.tiktok.com/"
+
+# %gub_perm_<alias>% -> yes / no  (GameUI can't pass permission names with dots to PlaceholderAPI)
+permission-aliases:
+  vip: group.vip
+
+messages:
+  prefix: "<#F2D13B>GameUI</#F2D13B> <gray>»</gray> "
+  module-missing: "<red>That plugin is not installed."
