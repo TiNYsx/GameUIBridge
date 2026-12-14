@@ -56,6 +56,27 @@ public final class Currency {
         }
     }
 
+    /** Gives the amount back (refunds). Returns false when it could not be given. */
+    public static boolean give(OfflinePlayer player, String currency, double amount) {
+        if (amount <= 0) return true;
+        try {
+            return switch (currency.toLowerCase(Locale.ROOT)) {
+                case "vault" -> {
+                    Object eco = vault();
+                    Object response = ECO.getMethod("depositPlayer", OfflinePlayer.class, double.class).invoke(eco, player, amount);
+                    yield (boolean) response.getClass().getMethod("transactionSuccess").invoke(response);
+                }
+                case "playerpoints" -> {
+                    Object api = playerPoints();
+                    yield (boolean) api.getClass().getMethod("give", java.util.UUID.class, int.class).invoke(api, player.getUniqueId(), points(amount));
+                }
+                default -> false;
+            };
+        } catch (ReflectiveOperationException | ClassCastException | NullPointerException e) {
+            return false;
+        }
+    }
+
     public static String format(double amount) {
         return new DecimalFormat(amount == Math.rint(amount) ? "#,##0" : "#,##0.00").format(amount);
     }

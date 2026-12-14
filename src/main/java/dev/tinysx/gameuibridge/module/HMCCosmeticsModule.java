@@ -45,6 +45,7 @@ public final class HMCCosmeticsModule implements BridgeModule {
     @Override
     public boolean action(Player player, String[] args) {
         if (args.length < 3 || !args[0].equalsIgnoreCase("dye")) return false;
+        if (!player.hasPermission("hmccosmetics.cmd.dye")) return true;   // HMCC's own dye permission
         Cosmetic c = HMCCosmeticsAPI.getCosmetic(args[1]);
         CosmeticUser user = HMCCosmeticsAPI.getUser(player.getUniqueId());
         int rgb = Colors.parse(args[2]);

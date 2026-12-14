@@ -18,6 +18,9 @@ modules:
   mcpets: { enabled: true }
   dailyrewards: { enabled: true }
 
+# Minimum time between two /gub actions of the same player (ms): a double click or a macro can't run one twice.
+action-cooldown-ms: 250
+
 # %gub_perm_<alias>% -> yes / no  (GameUI can't pass permission names with dots to PlaceholderAPI)
 permission-aliases:
   vip: group.vip
@@ -25,21 +28,30 @@ permission-aliases:
 messages:
   prefix: "<#F2D13B>GameUI</#F2D13B> <gray>»</gray> "
   module-missing: "<red>That plugin is not installed."
+  bp-no-permission: "<red>You can't use the battle pass."
   bp-not-loaded: "<red>Your battle pass is still loading, try again in a moment."
   bp-claimed: "<green>Claimed <count> battle pass reward(s)."
   bp-nothing-to-claim: "<gray>Nothing to claim yet."
   bp-inventory-full: "<red>Your inventory is full."
   bp-unlock-disabled: "<red>The premium pass can't be bought here."
   bp-already-premium: "<gray>You already have the premium pass."
+  bp-season-ended: "<red>The season is over."
   bp-cannot-afford: "<red>You need <price> to unlock the premium pass."
   bp-unlocked: "<gold>Premium pass unlocked!"
-  # Shop (EconomyShopGUI). Keys: shop-<result> with ESGUI's result in lower case, e.g. shop-insufficient-funds.
-  shop-bought: "<green>Bought <amount> item(s)."
-  shop-sold: "<green>Sold <amount> item(s)."
+  bp-unlock-failed: "<red>The premium pass could not be unlocked. You got <price> back."
+  # Shop (EconomyShopGUI). ESGUI sends its own messages for a purchase / sale, inventory space and item amounts,
+  # so those keys are empty. Keys: shop-<result> with ESGUI's result in lower case, e.g. shop-insufficient-funds.
+  shop-bought: ""
+  shop-sold: ""
+  shop-no-inventory-space: ""
+  shop-not-enough-items: ""
+  shop-no-items-found: ""
   shop-unknown-item: "<red>That item is not in the shop."
+  shop-disabled-world: "<red>The shop can't be used in this world."
   shop-insufficient-funds: "<red>You don't have enough money."
-  shop-no-inventory-space: "<red>Your inventory is full."
   shop-no-permissions: "<red>You can't buy this item."
-  shop-not-enough-items: "<red>You don't have enough of that item."
   shop-no-item-stock-left: "<red>This item is sold out."
   shop-reached-sell-limit: "<red>You can't sell more of this item right now."
+  shop-to-many-items: "<red>You can't trade that many at once."
+  shop-display-item: "<red>This item can't be traded."
+  shop-item-error: "<red>This shop item is broken - tell a staff member."

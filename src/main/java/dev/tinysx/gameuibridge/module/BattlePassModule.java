@@ -172,6 +172,10 @@ public final class BattlePassModule implements BridgeModule {
     @Override
     public boolean action(Player player, String[] args) {
         if (args.length == 0) return false;
+        if (!allowed(player)) {
+            msg(player, "bp-no-permission");
+            return true;
+        }
         UserEntity user = user(player);
         if (user == null) {
             msg(player, "bp-not-loaded");
@@ -194,14 +198,20 @@ public final class BattlePassModule implements BridgeModule {
             case "claimall" -> {
                 List<String> passes = args.length > 1 ? List.of(args[1].toLowerCase(Locale.ROOT)) : PASSES;
                 int count = 0;
+                // BattlePass gives the items a tick later: count the free slots now so nothing overflows to the ground
+                int free = freeSlots(player);
                 for (String pass : passes) {
                     if (!PASSES.contains(pass)) return false;
                     for (int tier : claimableTiers(user, pass)) {
-                        if (inventoryFull(player)) {
+                        Tier t = tierOf(pass, tier);
+                        int needed = t == null ? 0 : t.getRewardIds().size();
+                        if (needed > free) {
                             if (count > 0) msg(player, "bp-claimed", Placeholder.unparsed("count", String.valueOf(count)));
+                            msg(player, "bp-inventory-full");
                             return true;
                         }
                         claim(user, pass, tier);
+                        free -= needed;
                         count++;
                     }
                 }
@@ -237,22 +247,64 @@ public final class BattlePassModule implements BridgeModule {
             msg(player, "bp-already-premium");
             return;
         }
+        if (api.hasSeasonEnded()) {
+            msg(player, "bp-season-ended");
+            return;
+        }
+        // BattlePass applies a pass change on the next tick: until it is confirmed, a second click must not pay again
+        if (!unlocking.add(player.getUniqueId())) return;
         String currency = u.getString("currency", "vault");
-        double price = u.getDouble("price", 0);
+        double price = Math.max(0, u.getDouble("price", 0));
         TagResolver priceTag = Placeholder.unparsed("price", Currency.format(price));
-        if (!has(player, currency, price)) {
+        if (!has(player, currency, price) || !take(player, currency, price, user)) {
+            unlocking.remove(player.getUniqueId());
             msg(player, "bp-cannot-afford", priceTag);
             return;
         }
-        if (!take(player, currency, price, user)) {
-            msg(player, "bp-cannot-afford", priceTag);
+        try {
+            api.setPassId(user, PREMIUM);
+        } catch (Exception e) {
+            refund(player, currency, price, user);
+            unlocking.remove(player.getUniqueId());
+            plugin.getLogger().warning("BattlePass: premium unlock failed for " + player.getName() + ", refunded: " + e);
+            msg(player, "bp-unlock-failed", priceTag);
             return;
         }
-        api.setPassId(user, PREMIUM);
-        for (String cmd : u.getStringList("commands")) {
-            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), cmd.replace("%player%", player.getName()));
+        java.util.UUID id = player.getUniqueId();
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            unlocking.remove(id);
+            UserEntity now = bp.getUserCache().getOrNull(id);
+            if (now == null || !now.hasPassId(PREMIUM)) {   // another plugin cancelled the pass change: give the price back
+                refund(player, currency, price, now != null ? now : user);
+                plugin.getLogger().warning("BattlePass: premium unlock for " + player.getName() + " did not apply, refunded.");
+                if (player.isOnline()) msg(player, "bp-unlock-failed", priceTag);
+                return;
+            }
+            for (String cmd : u.getStringList("commands")) {
+                Bukkit.dispatchCommand(Bukkit.getConsoleSender(), cmd.replace("%player%", player.getName()));
+            }
+            if (player.isOnline()) msg(player, "bp-unlocked", priceTag);
+        }, 20L);
+    }
+
+    private final java.util.Set<java.util.UUID> unlocking = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    private void refund(Player player, String currency, double price, UserEntity user) {
+        boolean ok = currency.equalsIgnoreCase("battlepass")
+                ? user.updateCurrency(c -> c.add(java.math.BigInteger.valueOf((long) Math.ceil(price)))) != null
+                : Currency.give(player, currency, price);
+        if (!ok) plugin.getLogger().severe("BattlePass: could not refund " + price + " " + currency + " to " + player.getName() + " - give it back by hand.");
+    }
+
+    /** Same gates as BattlePass's own menu: battlepass.use, and battlepass.block when the ban permission is on. */
+    private boolean allowed(Player player) {
+        if (!player.hasPermission("battlepass.use")) return false;
+        try {
+            if (bp.getConfig("settings").bool("enable-ban-permission") && player.hasPermission("battlepass.block")) return false;
+        } catch (Exception ignored) {
+            // older BattlePass without the setting
         }
-        msg(player, "bp-unlocked", priceTag);
+        return true;
     }
 
     // ---------------------------------------------------------------- helpers
@@ -326,6 +378,12 @@ public final class BattlePassModule implements BridgeModule {
         if (user.getCurrency().compareTo(cost) < 0) return false;
         user.updateCurrency(c -> c.subtract(cost));
         return true;
+    }
+
+    private static int freeSlots(Player player) {
+        int n = 0;
+        for (org.bukkit.inventory.ItemStack it : player.getInventory().getStorageContents()) if (it == null || it.getType().isAir()) n++;
+        return n;
     }
 
     private boolean inventoryFull(Player player) {

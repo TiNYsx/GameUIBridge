@@ -56,12 +56,15 @@ public final class MCPetsModule implements BridgeModule {
         switch (args[0].toLowerCase(Locale.ROOT)) {
             case "summon" -> {
                 if (args.length < 2) return false;
+                if (!player.hasPermission("mcpets.use")) return true;   // same as MCPets' own /mcpets menu
                 if (isActive(player, args[1])) {
                     dismiss(player, args[1]);
                     return true;
                 }
                 Pet pet = Pet.getFromId(args[1]);
                 if (pet == null) return true;
+                String perm = pet.getPermission();
+                if (perm != null && !perm.isEmpty() && !player.hasPermission(perm)) return true;   // MCPets checks too: belt and braces
                 // A few ticks later: a GameUI screen that was just closed gives the player back their real position first,
                 // otherwise MCPets sees the owner "far away", keeps teleporting the pet and revokes it.
                 org.bukkit.Bukkit.getScheduler().runTaskLater(plugin, () -> {

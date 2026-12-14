@@ -13,6 +13,7 @@ final class BridgeCommand implements TabExecutor {
 
     private final GameUIBridge plugin;
     private final ModuleManager modules;
+    private final Map<UUID, Long> lastAction = new HashMap<>();
 
     BridgeCommand(GameUIBridge plugin, ModuleManager modules) {
         this.plugin = plugin;
@@ -22,6 +23,10 @@ final class BridgeCommand implements TabExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (args.length == 0 || args[0].equalsIgnoreCase("status")) {
+            if (!sender.hasPermission("gameuibridge.admin")) {
+                sender.sendMessage("GameUI Bridge " + plugin.getPluginMeta().getVersion());
+                return true;
+            }
             sender.sendMessage("GameUI Bridge " + plugin.getPluginMeta().getVersion() + " - active: " + modules.activeIds());
             return true;
         }
@@ -31,6 +36,11 @@ final class BridgeCommand implements TabExecutor {
             return true;
         }
         if (!(sender instanceof Player player)) return true;
+        if (!player.hasPermission("gameuibridge.use")) return true;
+        // one action per player at a time: a double click or a macro can't run the same purchase / claim twice in a row
+        long now = System.currentTimeMillis();
+        Long last = lastAction.put(player.getUniqueId(), now);
+        if (last != null && now - last < plugin.getConfig().getLong("action-cooldown-ms", 250)) return true;
         BridgeModule m = modules.get(args[0].toLowerCase(Locale.ROOT));
         if (m == null) {
             player.sendMessage(MiniMessage.miniMessage().deserialize(plugin.getConfig().getString("messages.prefix", "")

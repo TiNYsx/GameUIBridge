@@ -59,12 +59,18 @@ public final class EconomyShopModule implements BridgeModule {
         if (!buy && !args[0].equalsIgnoreCase("sell")) return false;
         ShopItem item = find(args[1]);
         int amount = parseInt(args[2]);
-        if (item == null || amount < 1) {
+        if (item == null || amount < 1 || amount > 2304) {   // 2304 = a full inventory of 64-stacks
             msg(player, "shop-unknown-item", "");
             return true;
         }
-        TransactionResult r = buy ? EconomyShopGUIHook.purchaseItem(player, item, amount)
-                : EconomyShopGUIHook.sellItem(player, item, amount);
+        if (worldDisabled(player, "shop") || (!buy && worldDisabled(player, "sellall"))) {
+            msg(player, "shop-disabled-world", "");
+            return true;
+        }
+        // checkPermissions, checkRequirements, fit the inventory + max buy/sell, ESGUI's own messages - like its shop menu.
+        // (The 3-argument API call skips the permission and requirement checks: never use it here.)
+        TransactionResult r = buy ? EconomyShopGUIHook.purchaseItem(player, item, amount, true, true, true, true)
+                : EconomyShopGUIHook.sellItem(player, item, amount, true, true, true, true);
         String result = r.getResult().name();
         if (result.startsWith("SUCCESS")) {
             msg(player, buy ? "shop-bought" : "shop-sold", String.valueOf(r.getAmount()));
@@ -77,6 +83,16 @@ public final class EconomyShopModule implements BridgeModule {
     @Override
     public List<String> tabComplete(Player player, String[] args) {
         return args.length == 1 ? List.of("buy", "sell") : List.of();
+    }
+
+    /** ESGUI's "disabled commands in worlds" for /shop also applies to the screens. */
+    private static boolean worldDisabled(Player player, String command) {
+        org.bukkit.plugin.Plugin esgui = org.bukkit.Bukkit.getPluginManager().getPlugin("EconomyShopGUI");
+        if (esgui == null || !esgui.getConfig().getBoolean("enable-disabled-worlds", false)) return false;
+        for (String w : esgui.getConfig().getStringList("disabled-worlds-per-command." + command)) {
+            if (w.equalsIgnoreCase(player.getWorld().getName())) return true;
+        }
+        return false;
     }
 
     /** "Section.id" or a full ESGUI path. */

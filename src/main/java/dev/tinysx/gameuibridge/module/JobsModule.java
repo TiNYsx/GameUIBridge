@@ -39,6 +39,7 @@ public final class JobsModule implements BridgeModule {
         if (job == null) return "";
         JobsPlayer jp = Jobs.getPlayerManager().getJobsPlayer(player.getUniqueId());
         if (jp == null) return "";
+        if (!jp.isInJob(job)) return a[0].equalsIgnoreCase("quests") ? "0" : "";   // never hands out quests for a job the player hasn't joined
         List<QuestProgression> quests = jp.getQuestProgressions(job);
         switch (a[0].toLowerCase(Locale.ROOT)) {
             case "quests":

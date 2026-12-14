@@ -32,6 +32,15 @@ purchase so BattlePass doesn't take the pass back:
         - "lp user %player% permission set battlepass.premium"
 ```
 
+## action-cooldown-ms
+
+```yaml
+action-cooldown-ms: 250
+```
+
+Minimum time between two `/gub` actions of the same player. Stops double clicks and macros from running a purchase
+or claim twice.
+
 ## permission-aliases
 
 GameUI can't pass a permission with dots (`group.vip`) to PlaceholderAPI, so give it a short name:
@@ -51,6 +60,9 @@ MiniMessage format. `prefix` goes in front of every message. Leave a message emp
 | Key | When | Tags |
 |---|---|---|
 | `module-missing` | `/gub <module>` for a plugin that isn't installed | |
+| `bp-no-permission` | no `battlepass.use` (or blocked) | |
+| `bp-season-ended` | unlock after the season ended | |
+| `bp-unlock-failed` | BattlePass didn't apply the pass; the price was given back | `<price>` |
 | `bp-not-loaded` | the player's battle pass data isn't loaded yet | |
 | `bp-claimed` | tiers claimed | `<count>` |
 | `bp-nothing-to-claim` | nothing to claim | |
@@ -59,6 +71,7 @@ MiniMessage format. `prefix` goes in front of every message. Leave a message emp
 | `bp-already-premium` | player already has premium | |
 | `bp-cannot-afford` | not enough money/points | `<price>` |
 | `bp-unlocked` | premium bought | `<price>` |
-| `shop-bought` / `shop-sold` | ESGUI transaction done | `<amount>` |
+| `shop-bought` / `shop-sold` | ESGUI transaction done (empty by default: ESGUI sends its own message) | `<amount>` |
+| `shop-disabled-world` | ESGUI's disabled worlds for `/shop` / `/sellall` | |
 | `shop-unknown-item` | the item isn't in the shop | |
 | `shop-<result>` | an ESGUI result, lower case with `-`: `shop-insufficient-funds`, `shop-no-inventory-space`, `shop-no-permissions`, `shop-not-enough-items`, `shop-no-item-stock-left`, `shop-reached-sell-limit`, … | |

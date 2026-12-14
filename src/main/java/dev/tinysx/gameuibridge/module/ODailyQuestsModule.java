@@ -63,6 +63,7 @@ public final class ODailyQuestsModule implements BridgeModule {
     @Override
     public boolean action(Player player, String[] args) {
         if (args.length < 2 || !args[0].equalsIgnoreCase("deliver")) return false;
+        if (!player.hasPermission("odailyquests.progress")) return true;   // O'DailyQuests' own "may progress" permission
         List<Map.Entry<AbstractQuest, Progression>> quests = quests(player.getName());
         int n = parseInt(args[1]);
         if (n < 1 || n > quests.size()) return true;
