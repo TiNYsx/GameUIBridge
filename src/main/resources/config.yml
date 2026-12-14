@@ -2,16 +2,14 @@
 modules:
   battlepass:
     enabled: true
-    # Click to unlock the premium pass from a GameUI screen (BP-4). currency: vault | playerpoints | battlepass
+    # /gub bp unlock - buy the premium pass from a GameUI button.
     unlock-premium:
       enabled: false
       price: 50000
-      currency: vault
-    # Buy the next tier (BP-5)
-    buy-tier:
-      enabled: false
-      price: 5000
-      currency: vault
+      currency: vault          # vault | playerpoints | battlepass (the pass's own currency)
+      # Console commands run after a purchase, e.g. when premium.yml has a required-permission:
+      #   - "lp user %player% permission set battlepass.premium"
+      commands: []
   jobs: { enabled: true }
   odailyquests: { enabled: true }
   economyshopgui: { enabled: true }
@@ -30,3 +28,11 @@ permission-aliases:
 messages:
   prefix: "<#F2D13B>GameUI</#F2D13B> <gray>»</gray> "
   module-missing: "<red>That plugin is not installed."
+  bp-not-loaded: "<red>Your battle pass is still loading, try again in a moment."
+  bp-claimed: "<green>Claimed <count> battle pass reward(s)."
+  bp-nothing-to-claim: "<gray>Nothing to claim yet."
+  bp-inventory-full: "<red>Your inventory is full."
+  bp-unlock-disabled: "<red>The premium pass can't be bought here."
+  bp-already-premium: "<gray>You already have the premium pass."
+  bp-cannot-afford: "<red>You need <price> to unlock the premium pass."
+  bp-unlocked: "<gold>Premium pass unlocked!"

@@ -11,15 +11,15 @@ Legend: 🔴 player is sent to a vanilla menu / chat · 🟠 works, but through 
 
 | # | Gap | Now | Bridge fix |
 |---|---|---|---|
-| BP-1 | 🔴 **Click to claim a tier** | No command exists. CLAIM opens BattlePass's rewards chest menu. | `/gub bp claim <free\|premium> <tier>` — calls the BattlePass API: checks the tier is in `getPendingTiers(pass)`, gives it with `api.reward(user, pass, tier, false)`, marks it claimed (`addClaimedTier`). Same checks as the plugin's own menu. |
-| BP-2 | 🔴 **Claim all** | Same as above. | `/gub bp claimall` — claims every pending tier of the player's pass(es) in one go; returns how many in the action bar. |
-| BP-3 | 🟡 **Per-tier state** (locked / claimable / claimed) | Only `has_unclaimed_rewards` yes/no. Screens can't draw a "claimed" slot. | `%gub_bp_tier_<n>_<free\|premium>%` → `locked`, `claimable`, `claimed`, `none` (no reward on that tier). |
-| BP-4 | 🔴 **Click to unlock** (premium pass) | Only `/bpa set pass` (admin, off by default). | `/gub bp unlock premium` — price + currency from the bridge config (Vault money, PlayerPoints, or BattlePass currency); takes the price, then `api.setPassId(user, "premium")`. `%gub_bp_unlock_price%`, `%gub_bp_can_unlock%`. |
+| BP-1 | ✅ **Click to claim a tier** | Done. | `/gub bp claim <free\|premium> <tier>` — same as the BattlePass rewards menu: `api.reward(user, pass, tier, true)`, then the pending tier is removed. |
+| BP-2 | ✅ **Claim all** | Done. | `/gub bp claimall [pass]` — every pending tier, stops when the inventory is full. |
+| BP-3 | ✅ **Per-tier state** | Done. | `%gub_bp_state_<pass>_<tier>%` → `claimable`, `claimed`, `locked`, `nopass`, `none`. Also `%gub_bp_claimable%`, `%gub_bp_premium%`. |
+| BP-4 | ✅ **Click to unlock** (premium pass) | Done (off by default). | `/gub bp unlock` — price + currency (vault, playerpoints, battlepass) from config, then `api.setPassId(user, "premium")`; BattlePass adds the premium rewards of tiers already reached. Optional console `commands`. |
 | BP-5 | 🔴 Optional: **buy a tier** | Not possible. | `/gub bp buytier` — price from config, then `api.givePoints(user, pointsToNextTier)`. Off by default. |
 | BP-6 | 🟡 **Per-quest progress** | Only completed counts; the week row opens BattlePass's menu. | `%gub_bp_quest_<week>_<n>_name/progress/required/done%` from `QuestController.getQuestProgress`. The quests page shows every quest with a bar, no menu needed. |
 | BP-7 | 🟡 Daily quests list | `bp open daily-quests` (menu). | `%gub_bp_daily_<n>_name/progress/required/done%`. |
 | BP-8 | 🔴 Leaderboard / stats | Leaderboard menu, stats in chat. | `%gub_bp_top_<n>_name/tier%`, `%gub_bp_rank%`; stats as placeholders. |
-| BP-9 | 🟡 Reward names per tier | Read from config at build time (screen rebuild after edits). | `%gub_bp_reward_<tier>_<pass>_<line>%` live from `rewards.yml`. |
+| BP-9 | ✅ Reward names per tier | Done. | `%gub_bp_rewards_<pass>_<tier>%` live from `rewards.yml`. |
 
 ## Jobs Reborn 5.2.6.7
 

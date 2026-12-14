@@ -39,7 +39,7 @@ claiming a battle pass tier, handing in a quest, dyeing a cosmetic, buying an en
 
 | Plugin | Tested version | Module | Status |
 |---|---|---|---|
-| BattlePass (AdvancedPlugins) | 5.0.12 | `battlepass` | 🟡 planned — claim / unlock per tier |
+| BattlePass (AdvancedPlugins) | 5.0.12 | `battlepass` | ✅ claim, claim all, unlock premium, tier states |
 | Jobs Reborn | 5.2.6.7 | `jobs` | 🟡 planned — quest list & progress |
 | O'DailyQuests | 3.0.14 | `odailyquests` | 🟡 planned — hand in delivery quests |
 | EconomyShopGUI | 7.3.4 | `economyshopgui` | 🟡 planned — native buy / sell, every item type |
@@ -79,19 +79,37 @@ Placeholders start with `%gub_<module>_…%`, commands with `/gub <module> …`.
 - type: IMAGE
   id: tier5
   sprite: tier_claimable.png
-  visible: "{= %gub_bp_tier_5_free% == 'claimable' }"
+  visible: "{= %gub_bp_state_free_5% == 'claimable' }"
   actions:
     - { type: RUN_COMMAND, target: 'gub bp claim free 5' }
 ```
 
-The full list of planned placeholders and commands is in **[docs/GAP_REPORT.md](docs/GAP_REPORT.md)**.
+### BattlePass
+
+| Command (run by the player) | What it does |
+|---|---|
+| `/gub bp claim <free\|premium> <tier>` | Claims one reached tier, same as the BattlePass rewards menu |
+| `/gub bp claimall [free\|premium]` | Claims every reached tier |
+| `/gub bp unlock` | Buys the premium pass (price and currency in `config.yml`, off by default) |
+
+| Placeholder | Value |
+|---|---|
+| `%gub_bp_state_<free\|premium>_<tier>%` | `claimable`, `claimed`, `locked`, `nopass` (premium tier, no premium pass) or `none` (no such tier) |
+| `%gub_bp_claimable%`, `%gub_bp_claimable_<pass>%` | Number of tiers ready to claim |
+| `%gub_bp_premium%` | `yes` / `no` |
+| `%gub_bp_maxtier%`, `%gub_bp_maxtier_<pass>%` | Highest tier |
+| `%gub_bp_rewards_<pass>_<tier>%` | Reward names of a tier |
+| `%gub_bp_unlock_enabled%`, `%gub_bp_unlock_price%`, `%gub_bp_unlock_currency%`, `%gub_bp_unlock_afford%` | Premium unlock info |
+
+The other planned placeholders and commands are in **[docs/GAP_REPORT.md](docs/GAP_REPORT.md)**.
 
 ---
 
 ## 🗺️ Roadmap
 
-- [ ] Core: module loader, PlaceholderAPI expansion, `/gub` command, config, permissions
-- [ ] **BattlePass** — tier states, click to claim, claim all, click to unlock premium, quest progress
+- [x] Core: module loader, PlaceholderAPI expansion, `/gub` command, config, permissions
+- [x] **BattlePass** — tier states, click to claim, claim all, click to unlock premium
+- [ ] **BattlePass** — quest progress, leaderboard
 - [ ] **EconomyShopGUI** — buy / sell any item with ESGUI's own prices, stock and limits
 - [ ] **Jobs** — quest list with progress, inside GameUI
 - [ ] **O'DailyQuests** — deliver items for GET quests

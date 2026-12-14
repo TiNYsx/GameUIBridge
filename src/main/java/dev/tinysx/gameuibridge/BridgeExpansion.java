@@ -17,7 +17,7 @@ final class BridgeExpansion extends PlaceholderExpansion {
     }
 
     @Override public String getIdentifier() { return "gub"; }
-    @Override public String getAuthor() { return "Erocavontic"; }
+    @Override public String getAuthor() { return "tinysx"; }
     @Override public String getVersion() { return plugin.getPluginMeta().getVersion(); }
     @Override public boolean persist() { return true; }
 
