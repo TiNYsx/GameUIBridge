@@ -40,14 +40,14 @@ claiming a battle pass tier, handing in a quest, dyeing a cosmetic, buying an en
 | Plugin | Tested version | Module | Status |
 |---|---|---|---|
 | BattlePass (AdvancedPlugins) | 5.0.12 | `battlepass` | ✅ claim, claim all, unlock premium, tier states |
-| Jobs Reborn | 5.2.6.7 | `jobs` | 🟡 planned — quest list & progress |
-| O'DailyQuests | 3.0.14 | `odailyquests` | 🟡 planned — hand in delivery quests |
-| EconomyShopGUI | 7.3.4 | `economyshopgui` | 🟡 planned — native buy / sell, every item type |
-| CosmeticsCore | 1.3.16 | `cosmeticscore` | 🟡 planned — dye, real ownership |
-| HMCCosmetics + HibiscusCommons | 2.9.2 / 0.9.3 | `hmccosmetics` | 🟡 planned — ownership, dye without re-equip |
+| Jobs Reborn | 5.2.6.7 | `jobs` | ✅ quest list with progress |
+| O'DailyQuests | 3.0.14 | `odailyquests` | ✅ hand in GET quests, quest states |
+| EconomyShopGUI | 7.3.4 | `economyshopgui` | ✅ buy / sell with ESGUI's rules |
+| CosmeticsCore | 1.3.16 | `cosmeticscore` | ✅ owned, worn, dye |
+| HMCCosmetics + HibiscusCommons | 2.9.2 / 0.9.3 | `hmccosmetics` | ✅ owned, worn, dye in one step |
 | MythicCosmetics + MythicMobs | 5.14.0 / 5.14.0 | `mythiccosmetics` | 🟡 planned — ownership |
-| MCPets | 4.2.1 | `mcpets` | 🟡 planned — summon as player, ownership |
-| DailyRewards | 2.14.0 | `dailyrewards` | 🟡 planned — language-proof states |
+| MCPets | 4.2.1 | `mcpets` | ✅ summon as the player |
+| DailyRewards | 2.14.0 | `dailyrewards` | ✅ ready / premium (language-proof) |
 | BankPlus | 6.4 | `bankplus` | 🟡 planned — upgrade requirements |
 | BetterRTP | 3.6.13 | `betterrtp` | 🟡 planned — cooldown & world states |
 | PlayerPoints | 3.3.5 | — | ✅ works through PlaceholderAPI already |
@@ -100,6 +100,20 @@ Placeholders start with `%gub_<module>_…%`, commands with `/gub <module> …`.
 | `%gub_bp_maxtier%`, `%gub_bp_maxtier_<pass>%` | Highest tier |
 | `%gub_bp_rewards_<pass>_<tier>%` | Reward names of a tier |
 | `%gub_bp_unlock_enabled%`, `%gub_bp_unlock_price%`, `%gub_bp_unlock_currency%`, `%gub_bp_unlock_afford%` | Premium unlock info |
+| `%gub_bp_quests_<week-N\|daily>%` | Number of quests in a week, or today's daily quests |
+| `%gub_bp_quest_<week-N\|daily>_<n>_<name\|progress\|required\|percent\|done>%` | The n-th quest (ordered by quest id) |
+
+### Other plugins
+
+| Module | Commands (run by the player) | Placeholders |
+|---|---|---|
+| Jobs Reborn | — | `%gub_jobs_quests_<job>%`, `%gub_jobs_quest_<job>_<n>_<name\|desc\|progress\|goal\|percent\|done\|reward>%` |
+| O'DailyQuests | `/gub odq deliver <n>` — hand in a GET quest | `%gub_odq_quests%`, `%gub_odq_<n>_<name\|desc\|progress\|required\|percent\|done\|type\|deliver>%` |
+| EconomyShopGUI | `/gub shop buy <Section.id> <amount>`, `/gub shop sell <Section.id> <amount>` | `%gub_shop_<buy\|sell\|stock\|name>_<Section.id>%` |
+| MCPets | `/gub pets summon <id>` (again = send back), `/gub pets dismiss` | `%gub_pets_owned_<id>%`, `%gub_pets_active_<id>%`, `%gub_pets_active%` |
+| DailyRewards | — (`/reward claim <type>` already works) | `%gub_dr_<daily\|weekly\|monthly>_<ready\|premium>%`, `%gub_dr_ready%` |
+| CosmeticsCore | `/gub cmc dye <id> <#RRGGBB>` | `%gub_cmc_<owned\|worn\|color>_<id>%` |
+| HMCCosmetics | `/gub hmcc dye <id> <#RRGGBB>` | `%gub_hmcc_<owned\|worn>_<id>%` |
 
 The other planned placeholders and commands are in **[docs/GAP_REPORT.md](docs/GAP_REPORT.md)**.
 
@@ -109,13 +123,15 @@ The other planned placeholders and commands are in **[docs/GAP_REPORT.md](docs/G
 
 - [x] Core: module loader, PlaceholderAPI expansion, `/gub` command, config, permissions
 - [x] **BattlePass** — tier states, click to claim, claim all, click to unlock premium
-- [ ] **BattlePass** — quest progress, leaderboard
-- [ ] **EconomyShopGUI** — buy / sell any item with ESGUI's own prices, stock and limits
-- [ ] **Jobs** — quest list with progress, inside GameUI
-- [ ] **O'DailyQuests** — deliver items for GET quests
-- [ ] **Cosmetics** (CosmeticsCore / HMCC / MythicCosmetics) — ownership placeholders, dye command
-- [ ] **MCPets** — summon / dismiss as the player
-- [ ] **DailyRewards, BankPlus, BetterRTP** — state placeholders
+- [x] **BattlePass** — quest progress (weekly + daily)
+- [ ] **BattlePass** — leaderboard
+- [x] **EconomyShopGUI** — buy / sell any item with ESGUI's own prices, stock and limits
+- [x] **Jobs** — quest list with progress, inside GameUI
+- [x] **O'DailyQuests** — deliver items for GET quests
+- [x] **Cosmetics** (CosmeticsCore / HMCC) — ownership placeholders, dye command
+- [x] **MCPets** — summon / dismiss as the player
+- [x] **DailyRewards** — ready / premium placeholders
+- [ ] **BankPlus, BetterRTP** — state placeholders
 
 See **[docs/GAP_REPORT.md](docs/GAP_REPORT.md)** for every function GameUI can't do today and how the bridge fixes it.
 

@@ -1,13 +1,25 @@
 package dev.tinysx.gameuibridge.module;
 
+import fr.nocsy.mcpets.data.Pet;
+import fr.nocsy.mcpets.data.PetDespawnReason;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+import static dev.tinysx.gameuibridge.util.Text.yes;
+
 /**
- * MCPets -> GameUI. Plan (ids from docs/GAP_REPORT.md):
- * PET-1 /gub pets summon <id> | dismiss    as the player, MCPets' own permission check (no console)
- * PET-2 %gub_pets_owned_<id>%
- * PET-3 /gub pets inventory, skin placeholders (optional)
+ * MCPets -> GameUI. Summons as the player, the same way as clicking the pet in MCPets' menu
+ * (MCPets' own permission check and messages), so screens no longer need a console command.
+ * <ul>
+ *   <li>{@code /gub pets summon <id>} - summon (or, when that pet is already out, send it back)</li>
+ *   <li>{@code /gub pets dismiss} - send every active pet back</li>
+ *   <li>{@code %gub_pets_owned_<id>%} - yes / no (the player may summon it)</li>
+ *   <li>{@code %gub_pets_active_<id>%} - yes / no; {@code %gub_pets_active%} - id of the active pet</li>
+ * </ul>
  */
 public final class MCPetsModule implements BridgeModule {
 
@@ -17,11 +29,68 @@ public final class MCPetsModule implements BridgeModule {
 
     @Override
     public String placeholder(OfflinePlayer player, String params) {
-        return null;   // TODO see class comment
+        if (player == null) return "";
+        String p = params.toLowerCase(Locale.ROOT);
+        if (p.equals("active")) {
+            List<Pet> active = Pet.getActivePetsForOwner(player.getUniqueId());
+            return active == null || active.isEmpty() ? "" : active.get(0).getId();
+        }
+        if (p.startsWith("active_")) return yes(isActive(player, params.substring(7)));
+        if (p.startsWith("owned_")) {
+            Player online = player.getPlayer();
+            Pet pet = Pet.getFromId(params.substring(6));
+            if (online == null || pet == null) return "no";
+            String perm = pet.getPermission();
+            return yes(perm == null || perm.isEmpty() || online.hasPermission(perm));
+        }
+        return null;
     }
 
     @Override
     public boolean action(Player player, String[] args) {
-        return false;  // TODO see class comment
+        if (args.length == 0) return false;
+        switch (args[0].toLowerCase(Locale.ROOT)) {
+            case "summon" -> {
+                if (args.length < 2) return false;
+                if (isActive(player, args[1])) {
+                    dismiss(player, args[1]);
+                    return true;
+                }
+                Pet pet = Pet.getFromId(args[1]);
+                if (pet == null) return true;
+                pet.copy().spawnWithMessage(player);   // MCPets checks the permission and sends its own messages
+            }
+            case "dismiss" -> dismiss(player, null);
+            default -> {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    @Override
+    public List<String> tabComplete(Player player, String[] args) {
+        if (args.length == 1) return List.of("summon", "dismiss");
+        if (args.length == 2 && args[0].equalsIgnoreCase("summon")) {
+            List<String> ids = new ArrayList<>();
+            for (Pet p : Pet.getAvailablePets(player)) ids.add(p.getId());
+            return ids;
+        }
+        return List.of();
+    }
+
+    private static boolean isActive(OfflinePlayer player, String id) {
+        List<Pet> active = Pet.getActivePetsForOwner(player.getUniqueId());
+        if (active == null) return false;
+        for (Pet p : active) if (p.getId().equalsIgnoreCase(id) && p.isStillHere()) return true;
+        return false;
+    }
+
+    private static void dismiss(Player player, String id) {
+        List<Pet> active = Pet.getActivePetsForOwner(player.getUniqueId());
+        if (active == null) return;
+        for (Pet p : new ArrayList<>(active)) {
+            if (id == null || p.getId().equalsIgnoreCase(id)) p.despawn(PetDespawnReason.REVOKE);
+        }
     }
 }

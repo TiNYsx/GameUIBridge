@@ -37,6 +37,8 @@ import java.util.*;
  *   <li>{@code maxtier}, {@code maxtier_<pass>}</li>
  *   <li>{@code rewards_<pass>_<tier>} - reward names, joined with ", "</li>
  *   <li>{@code unlock_enabled}, {@code unlock_price}, {@code unlock_currency}, {@code unlock_afford} - yes / no</li>
+ *   <li>{@code quests_<week-N|daily>} - number of quests; {@code quest_<week-N|daily>_<n>_<name|progress|required|percent|done>}
+ *       - the n-th quest (1 = first, ordered by quest id)</li>
  * </ul>
  * Claiming does exactly what the BattlePass rewards menu does: reward(user, pass, tier, true), then drop the pending tier.
  */
@@ -98,6 +100,11 @@ public final class BattlePassModule implements BridgeModule {
             case "rewards":
                 if (a.length < 3) return null;
                 return rewardNames(player.getPlayer(), a[1], parse(a[2]));
+            case "quests":
+                return a.length < 2 ? null : String.valueOf(quests(a[1]).size());
+            case "quest":
+                if (a.length < 4) return null;
+                return quest(user, a[1], parse(a[2]), a[3]);
             default:
                 return null;
         }
@@ -119,6 +126,45 @@ public final class BattlePassModule implements BridgeModule {
             api.getReward(id).ifPresent(r -> names.add(r.getName(tier, player)));
         }
         return String.join(", ", names);
+    }
+
+    /** Quests of a category ("week-1", "daily" = today's daily quests), ordered by id. */
+    private List<io.github.battlepass.objects.quests.Quest> quests(String category) {
+        List<io.github.battlepass.objects.quests.Quest> out = new ArrayList<>();
+        if (category.equals("daily")) {
+            if (bp.getDailyQuestReset() != null) out.addAll(bp.getDailyQuestReset().getCurrentQuests());
+            return out;
+        }
+        Map<String, io.github.battlepass.objects.quests.Quest> map = bp.getQuestCache().getQuests(category);
+        if (map == null) return out;
+        out.addAll(map.values());
+        out.sort(Comparator.comparingInt((io.github.battlepass.objects.quests.Quest q) -> parse(q.getId()) < 0 ? Integer.MAX_VALUE : parse(q.getId()))
+                .thenComparing(io.github.battlepass.objects.quests.Quest::getId));
+        return out;
+    }
+
+    private String quest(UserEntity user, String category, int n, String field) {
+        List<io.github.battlepass.objects.quests.Quest> list = quests(category);
+        if (n < 1 || n > list.size()) return "";
+        io.github.battlepass.objects.quests.Quest q = list.get(n - 1);
+        java.math.BigDecimal required = q.getRequiredProgress();
+        java.math.BigDecimal progress = bp.getQuestController().getQuestProgress(user, q);
+        if (progress == null) progress = java.math.BigDecimal.ZERO;
+        boolean done = bp.getQuestController().isQuestDone(user, q);
+        if (done) progress = required;
+        return switch (field) {
+            case "name" -> strip(q.getName());
+            case "progress" -> progress.min(required).stripTrailingZeros().toPlainString();
+            case "required" -> required.stripTrailingZeros().toPlainString();
+            case "percent" -> required.signum() == 0 ? "100"
+                    : String.valueOf(progress.min(required).multiply(java.math.BigDecimal.valueOf(100)).divide(required, java.math.RoundingMode.DOWN).intValue());
+            case "done" -> yes(done);
+            default -> null;
+        };
+    }
+
+    private static String strip(String s) {
+        return s == null ? "" : s.replaceAll("(?i)[&\u00a7]([0-9a-fk-or]|#[0-9a-f]{6})", "").replaceAll("<[^>]+>", "");
     }
 
     // ---------------------------------------------------------------- actions

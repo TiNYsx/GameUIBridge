@@ -4,5 +4,6 @@
 - Project set up: module loader, `%gub_*%` PlaceholderAPI expansion, `/gub` command, config.
 - Working: `%gub_perm_<alias>%`.
 - BattlePass module: `/gub bp claim|claimall|unlock`, `%gub_bp_state_<pass>_<tier>%` and more (README).
-- Planned modules (stubs): Jobs, O'DailyQuests, EconomyShopGUI, CosmeticsCore, HMCCosmetics,
-  MythicCosmetics, MCPets, DailyRewards, BankPlus, BetterRTP — see docs/GAP_REPORT.md.
+- Modules: Jobs (quests), O'DailyQuests (deliver), EconomyShopGUI (buy/sell), MCPets (summon), DailyRewards (ready/premium),
+  CosmeticsCore + HMCCosmetics (owned, dye). BattlePass quest progress.
+- Still planned: MythicCosmetics, BankPlus, BetterRTP — see docs/GAP_REPORT.md.

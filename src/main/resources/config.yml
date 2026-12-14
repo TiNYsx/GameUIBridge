@@ -36,3 +36,13 @@ messages:
   bp-already-premium: "<gray>You already have the premium pass."
   bp-cannot-afford: "<red>You need <price> to unlock the premium pass."
   bp-unlocked: "<gold>Premium pass unlocked!"
+  # Shop (EconomyShopGUI). Keys: shop-<result> with ESGUI's result in lower case, e.g. shop-insufficient-funds.
+  shop-bought: "<green>Bought <amount> item(s)."
+  shop-sold: "<green>Sold <amount> item(s)."
+  shop-unknown-item: "<red>That item is not in the shop."
+  shop-insufficient-funds: "<red>You don't have enough money."
+  shop-no-inventory-space: "<red>Your inventory is full."
+  shop-no-permissions: "<red>You can't buy this item."
+  shop-not-enough-items: "<red>You don't have enough of that item."
+  shop-no-item-stock-left: "<red>This item is sold out."
+  shop-reached-sell-limit: "<red>You can't sell more of this item right now."
