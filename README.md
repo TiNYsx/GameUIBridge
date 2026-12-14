@@ -107,7 +107,7 @@ See **[docs/GAP_REPORT.md](docs/GAP_REPORT.md)** for every function GameUI can't
 ## 🛠️ Building
 
 ```bash
-gradle build      # -> build/libs/GameUIBridge-<version>.jar  (Gradle 8+, JDK 21)
+./gradlew build    # Windows: gradlew.bat build   -> build/libs/GameUIBridge-<version>.jar (JDK 21+)
 ```
 
 Plugin jars the modules compile against go in `libs/` (not committed — they are paid plugins). See `libs/README.md`.
