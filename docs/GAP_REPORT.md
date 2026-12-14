@@ -1,6 +1,6 @@
 # Gap report — what GameUI can't do today
 
-Checked on the test server (Paper 26.3, GameUI 0.0.35.1) against the Simple Game UI screens, December 2026.
+Checked on the test server (Paper 26.3, GameUI 0.0.35.1) using a full set of GameUI test screens, December 2026.
 For every gap: **what happens now**, and **how the bridge fixes it** so the player stays inside GameUI.
 
 Legend: 🔴 player is sent to a vanilla menu / chat · 🟠 works, but through a workaround · 🟡 information missing

@@ -10,7 +10,7 @@
 ![PlaceholderAPI](https://img.shields.io/badge/PlaceholderAPI-required-brightgreen?style=flat-square)
 ![Status](https://img.shields.io/badge/status-in%20development-yellow?style=flat-square)
 
-*Made by Erocavontic for the Simple Game UI pack*
+*By tinysx — works with any GameUI screens*
 
 </div>
 
@@ -63,7 +63,7 @@ Legend: ✅ works · 🟡 planned · 🔵 in progress
 1. Download `GameUIBridge-x.y.z.jar` from [Releases](../../releases).
 2. Drop it into `plugins/` together with **PlaceholderAPI** (required) and the plugins you use.
 3. Start the server once. `plugins/GameUIBridge/config.yml` is created with every module **on** — turn off the ones you don't want.
-4. Install the **Simple Game UI** screens for your plugins (they already use the bridge placeholders and commands).
+4. Use the bridge placeholders and commands in your own GameUI screens (any screen pack can use them).
 5. `/gub reload` after editing the config. `/gub status` shows which modules are active.
 
 > **Requirements:** Paper 1.21.4+ or 26.x, Java 21, PlaceholderAPI. Each module only needs its own plugin.
@@ -115,6 +115,6 @@ Plugin jars the modules compile against go in `libs/` (not committed — they ar
 
 <div align="center">
 
-**Erocavontic** · [Discord](https://docs.erocavontic.net/discord) · [Website](https://erocavontic.net/home) · [Docs](https://docs.erocavontic.net/)
+**tinysx** · also made WelcomeAds
 
 </div>

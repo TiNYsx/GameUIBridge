@@ -2,7 +2,7 @@ name: GameUIBridge
 version: '${version}'
 main: dev.tinysx.gameuibridge.GameUIBridge
 api-version: '1.21'
-author: Erocavontic
+author: tinysx
 description: Bridges plugins into GameUI screens (placeholders + player actions)
 depend: [PlaceholderAPI]
 softdepend: [GameUI, BattlePass, Jobs, ODailyQuests, EconomyShopGUI, CosmeticsCore, HMCCosmetics, MythicCosmetics, MythicMobs, MCPets, DailyRewards, BankPlus, BetterRTP, PlayerPoints, Vault]
