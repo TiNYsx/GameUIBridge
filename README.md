@@ -107,7 +107,7 @@ Placeholders start with `%gub_<module>_…%`, commands with `/gub <module> …`.
 
 | Module | Commands (run by the player) | Placeholders |
 |---|---|---|
-| Jobs Reborn | — | `%gub_jobs_quests_<job>%`, `%gub_jobs_quest_<job>_<n>_<name\|desc\|progress\|goal\|percent\|done\|reward>%` |
+| Jobs Reborn | — | `%gub_jobs_quests_<job>%`, `%gub_jobs_quest_<job>_<n>_<name\|desc\|progress\|goal\|percent\|done\|reward\|expires>%`, `..._desc_<line>%`, `..._obj_<k>_<text\|progress\|goal>%` |
 | O'DailyQuests | `/gub odq deliver <n>` — hand in a GET quest | `%gub_odq_quests%`, `%gub_odq_<n>_<name\|desc\|progress\|required\|percent\|done\|type\|deliver>%` |
 | EconomyShopGUI | `/gub shop buy <Section.id> <amount>`, `/gub shop sell <Section.id> <amount>` | `%gub_shop_<buy\|sell\|stock\|name>_<Section.id>%` |
 | MCPets | `/gub pets summon <id>` (again = send back), `/gub pets dismiss` | `%gub_pets_owned_<id>%`, `%gub_pets_active_<id>%`, `%gub_pets_active%` |
