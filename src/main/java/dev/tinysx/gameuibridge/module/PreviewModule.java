@@ -174,8 +174,11 @@ public final class PreviewModule implements BridgeModule, Listener {
             List<Double> off = c.getDoubleList("offset");
             float sc = (float) c.getDouble("scale", 1.0);
             boolean hand = "hand".equals(w.kind());
+            // the off-hand is the left arm, or the right arm for players set to left-handed (Minecraft's Main Hand option)
+            boolean rightArm = hand && p.getMainHand() == org.bukkit.inventory.MainHand.LEFT;
+            if (rightArm && off.size() == 3) off = List.of(-off.get(0), off.get(1), off.get(2));
             PlayerDisplayAttachment a = PlayerDisplayAttachment.builder()
-                    .ridesPart("head".equals(w.kind()) ? PlayerPart.HEAD : hand ? PlayerPart.LEFT_ARM : PlayerPart.TORSO)
+                    .ridesPart("head".equals(w.kind()) ? PlayerPart.HEAD : hand ? (rightArm ? PlayerPart.RIGHT_ARM : PlayerPart.LEFT_ARM) : PlayerPart.TORSO)
                     .itemContext(hand ? ItemContext.THIRD_PERSON_RIGHT_HAND : ItemContext.HEAD)
                     .offset(off.size() == 3 ? new Vector3f(off.get(0).floatValue(), off.get(1).floatValue(), off.get(2).floatValue()) : new Vector3f())
                     .scale(new Vector3f(sc, sc, sc))
@@ -183,7 +186,9 @@ public final class PreviewModule implements BridgeModule, Listener {
                     .build();
             if (cfg().getBoolean("debug", false))
                 plugin.getLogger().info("preview attach " + w.kind() + " " + w.item().getType() + " offset=" + off + " scale=" + sc);
-            ItemStack shown = previewItem(w.item(), c.getString("model", ""));
+            // GameUI holds items with the right-hand pose only: on the right arm the real item is exactly right;
+            // on the left arm the slot's model (a left-hand pose) is used when one is set
+            ItemStack shown = rightArm ? w.item() : previewItem(w.item(), c.getString("model", ""));
             try {
                 s.handle().attach("c" + (n++), shown, a);
             } catch (Throwable t) {
