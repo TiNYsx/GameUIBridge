@@ -30,7 +30,7 @@ import java.util.*;
  *   <li>{@code /gub preview refresh} - put the worn cosmetics on again (after wearing / taking one off)</li>
  *   <li>{@code /gub preview turn} - turn the model around</li>
  * </ul>
- * Worn cosmetics come from CosmeticsCore or HMCCosmetics, whichever is installed.
+ * Worn cosmetics come from CosmeticsCore, HMCCosmetics or MythicCosmetics, whichever is installed.
  */
 public final class PreviewModule implements BridgeModule, Listener {
 
@@ -114,7 +114,7 @@ public final class PreviewModule implements BridgeModule, Listener {
         var api = GameUIApiProvider.find().map(GameUIApiProvider::getPlayerDisplayApi).orElse(null);
         if (api == null) return;
         ConfigurationSection c = cfg();
-        float yaw = (float) c.getDouble("yaw", 180);
+        float yaw = (float) c.getDouble("yaw", 0);
         double h = box.getHeight() * c.getDouble("height", 0.78);
         // GameUI stands the model with its feet on screenY: put the feet near the bottom of the box
         double feet = box.getY() - box.getHeight() / 2.0 + box.getHeight() * c.getDouble("feet", 0.1);
@@ -153,9 +153,10 @@ public final class PreviewModule implements BridgeModule, Listener {
             if (c == null || !c.getBoolean("show", true)) continue;
             List<Double> off = c.getDoubleList("offset");
             float sc = (float) c.getDouble("scale", 1.0);
+            boolean hand = "hand".equals(w.kind());
             PlayerDisplayAttachment a = PlayerDisplayAttachment.builder()
-                    .ridesPart("head".equals(w.kind()) ? PlayerPart.HEAD : PlayerPart.TORSO)
-                    .itemContext(ItemContext.HEAD)
+                    .ridesPart("head".equals(w.kind()) ? PlayerPart.HEAD : hand ? PlayerPart.LEFT_ARM : PlayerPart.TORSO)
+                    .itemContext(hand ? ItemContext.THIRD_PERSON_RIGHT_HAND : ItemContext.HEAD)
                     .offset(off.size() == 3 ? new Vector3f(off.get(0).floatValue(), off.get(1).floatValue(), off.get(2).floatValue()) : new Vector3f())
                     .scale(new Vector3f(sc, sc, sc))
                     .build();
@@ -181,7 +182,7 @@ public final class PreviewModule implements BridgeModule, Listener {
         return c != null ? c : plugin.getConfig().createSection("modules.preview");
     }
 
-    /** kind = head / back / balloon */
+    /** kind = head / back / hand / balloon */
     record Worn(String kind, ItemStack item) {}
 
     private static List<Worn> worn(Player p) {
@@ -189,6 +190,7 @@ public final class PreviewModule implements BridgeModule, Listener {
         try {
             if (Bukkit.getPluginManager().isPluginEnabled("CosmeticsCore")) PreviewCosmetics.cmc(p, out);
             if (Bukkit.getPluginManager().isPluginEnabled("HMCCosmetics")) PreviewCosmetics.hmcc(p, out);
+            if (Bukkit.getPluginManager().isPluginEnabled("MythicCosmetics")) PreviewCosmetics.mcc(p, out);
         } catch (Throwable ignored) {   // a cosmetic plugin version with another API: no cosmetics on the preview
         }
         return out;

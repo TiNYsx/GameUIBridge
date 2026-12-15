@@ -1,6 +1,6 @@
 # Player preview
 
-Shows the player's own model, wearing their worn cosmetics (CosmeticsCore or HMCCosmetics), inside a GameUI screen.
+Shows the player's own model, wearing their worn cosmetics (CosmeticsCore, HMCCosmetics or MythicCosmetics), inside a GameUI screen.
 
 ## Use it in a screen
 Give any element the id `gub_preview`. Its box decides where the model stands and how tall it is. The model appears when the screen opens and is removed when the screen closes.
@@ -25,11 +25,11 @@ Give any element the id `gub_preview`. Its box decides where the model stands an
 ## Config (`modules.preview`)
 | Key | Default | Meaning |
 |---|---|---|
-| `yaw` | 180 | Direction the model faces (180 = towards the viewer) |
+| `yaw` | 0 | Direction the model faces (0 = towards the viewer) |
 | `height` | 0.78 | Model height as a share of the box height |
 | `feet` | 0.1 | Where the feet stand, measured up from the bottom of the box |
 | `offset-x`, `offset-y` | 0 | Move the model inside the box |
 | `debug` | false | Logs the box position when a preview spawns |
-| `slots.<head/back/balloon>` | | `show`, `offset: [x, y, z]` and `scale` for each kind of cosmetic |
+| `slots.<head/back/hand/balloon>` | | `show`, `offset: [x, y, z]` and `scale` for each kind of cosmetic |
 
 Needs GameUI 0.0.35.1 or newer.

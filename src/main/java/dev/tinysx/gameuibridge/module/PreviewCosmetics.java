@@ -13,6 +13,25 @@ final class PreviewCosmetics {
 
     static void hmcc(Player p, List<PreviewModule.Worn> out) { Hmcc.read(p, out); }
 
+    static void mcc(Player p, List<PreviewModule.Worn> out) { Mcc.read(p, out); }
+
+    private static final class Mcc {
+        static void read(Player p, List<PreviewModule.Worn> out) {
+            var profile = io.lumine.cosmetics.MCCosmeticsPlugin.inst().getProfiles().getProfile(p);
+            if (profile == null) return;
+            for (var eq : profile.getEquipped().values()) {
+                var c = eq.getCosmetic();
+                if (!(c instanceof io.lumine.cosmetics.api.cosmetics.ItemCosmetic ic)) continue;
+                String t = String.valueOf(c.getType()).toUpperCase(java.util.Locale.ROOT);
+                String kind = t.contains("HAT") || t.contains("HEAD") ? "head" : t.contains("BACK") ? "back"
+                        : t.contains("OFFHAND") || t.contains("HAND") ? "hand" : null;
+                if (kind == null) continue;
+                var item = ic.getCosmetic(eq);
+                if (item != null) out.add(new PreviewModule.Worn(kind, item));
+            }
+        }
+    }
+
     private static final class Cmc {
         static void read(Player p, List<PreviewModule.Worn> out) {
             for (Object o : dev.lone.cosmeticscore.api.temporary.CosmeticsCoreApi.getEquippedCosmeticsAccessors(p)) {

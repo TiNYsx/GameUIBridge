@@ -21,7 +21,7 @@ modules:
   # /gub preview refresh (after wearing a cosmetic) and /gub preview turn
   preview:
     enabled: true
-    yaw: 180            # 180 = facing the viewer
+    yaw: 0              # 0 = facing the viewer
     height: 0.78        # model height, as a share of the gub_preview box height
     feet: 0.1           # where the feet stand, from the bottom of the box (share of its height)
     offset-x: 0
@@ -30,6 +30,7 @@ modules:
     slots:              # where each kind of cosmetic sits: offset x y z (blocks), scale
       head:    { show: true, offset: [0.0, 0.0, 0.0], scale: 1.0 }
       back:    { show: true, offset: [0.0, 0.0, 0.0], scale: 1.0 }
+      hand:    { show: true, offset: [0.0, 0.0, 0.0], scale: 1.0 }
       balloon: { show: true, offset: [0.7, 1.4, 0.0], scale: 1.0 }
 
 # Minimum time between two /gub actions of the same player (ms): a double click or a macro can't run one twice.
