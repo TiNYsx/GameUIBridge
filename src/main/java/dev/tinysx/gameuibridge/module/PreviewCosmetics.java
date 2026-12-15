@@ -46,9 +46,23 @@ final class PreviewCosmetics {
                 org.bukkit.inventory.ItemStack item = null;
                 if (a.isHolderEntityValid() && a.getHolderEntity() instanceof org.bukkit.entity.ItemDisplay d) item = d.getItemStack();
                 if (item == null || item.getType().isAir()) item = a.getGuiModelItem();
-                if (item != null) out.add(new PreviewModule.Worn(kind, item.clone()));
+                if (item == null) continue;
+                item = item.clone();
+                if (a.isDyeable()) dye(item, a.getColor());   // the preview copy may carry the default colour
+                out.add(new PreviewModule.Worn(kind, item));
             }
         }
+    }
+
+    /** colour an item the ways Minecraft dyes models: potion colour, leather colour (dyed_color) */
+    static void dye(org.bukkit.inventory.ItemStack item, int rgb) {
+        var meta = item.getItemMeta();
+        var c = org.bukkit.Color.fromRGB(rgb & 0xFFFFFF);
+        if (meta instanceof org.bukkit.inventory.meta.PotionMeta pm) pm.setColor(c);
+        else if (meta instanceof org.bukkit.inventory.meta.LeatherArmorMeta lm) lm.setColor(c);
+        else if (meta instanceof org.bukkit.inventory.meta.MapMeta mm) mm.setColor(c);
+        else return;
+        item.setItemMeta(meta);
     }
 
     private static final class Hmcc {
