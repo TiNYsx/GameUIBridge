@@ -31,8 +31,8 @@ modules:
     debug: false        # log the box position when a preview spawns (for placing it)
     slots:              # where each kind of cosmetic sits: offset x y z (blocks), scale, yaw (degrees)
                         # place them live in game with /gub preview set <slot> <x> <y> <z> <scale> (admin)
-      head:    { show: true, offset: [0.0, 0.9, 0.0], scale: 0.625, yaw: 180 }
-      back:    { show: true, offset: [0.0, 0.0, 0.0], scale: 0.625, yaw: 180 }
+      head:    { show: true, offset: [0.0, 1.5, 0.0], scale: 0.625, yaw: 180 }
+      back:    { show: true, offset: [0.0, 2.4, 0.0], scale: 0.625, yaw: 180 }
       hand:    { show: true, offset: [0.0, 0.0, 0.0], scale: 0.625, yaw: 0 }
       balloon: { show: true, offset: [0.7, 1.4, 0.0], scale: 0.625, yaw: 0 }
 
