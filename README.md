@@ -10,8 +10,6 @@
 ![PlaceholderAPI](https://img.shields.io/badge/PlaceholderAPI-required-brightgreen?style=flat-square)
 ![Version](https://img.shields.io/badge/version-0.1.0-brightgreen?style=flat-square)
 
-*By tinysx — works with any GameUI screens*
-
 </div>
 
 ---
@@ -142,9 +140,3 @@ See **[docs/GAP_REPORT.md](docs/GAP_REPORT.md)** for every function GameUI can't
 Plugin jars the modules compile against go in `libs/` (not committed — they are paid plugins). See `libs/README.md`.
 
 ---
-
-<div align="center">
-
-**tinysx** · also made WelcomeAds
-
-</div>
