@@ -19,3 +19,4 @@
 
 **Help**
 - [FAQ](FAQ)
+- [Player preview](Player-preview)

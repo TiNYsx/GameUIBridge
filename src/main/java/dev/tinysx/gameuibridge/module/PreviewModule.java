@@ -1,0 +1,194 @@
+package dev.tinysx.gameuibridge.module;
+
+import dev.hexacore.gameui.api.GameUIApiProvider;
+import dev.hexacore.gameui.api.event.GuiCloseEvent;
+import dev.hexacore.gameui.api.event.GuiOpenEvent;
+import dev.hexacore.gameui.api.model.display.ItemContext;
+import dev.hexacore.gameui.api.model.part.ScreenElementPart;
+import dev.hexacore.gameui.api.model.playerdisplay.PlayerDisplayAttachment;
+import dev.hexacore.gameui.api.model.playerdisplay.PlayerDisplayHandle;
+import dev.hexacore.gameui.api.model.playerdisplay.PlayerPart;
+import dev.hexacore.gameui.api.model.playerdisplay.PlayerPreviewRequest;
+import dev.tinysx.gameuibridge.GameUIBridge;
+import org.bukkit.Bukkit;
+import org.bukkit.OfflinePlayer;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.HandlerList;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.inventory.ItemStack;
+import org.joml.Vector3f;
+
+import java.util.*;
+
+/**
+ * Player preview: the player's own model, wearing their cosmetics, on any GameUI screen that has an
+ * element with the id {@code gub_preview} (its box sets where the model stands).
+ * <ul>
+ *   <li>{@code /gub preview refresh} - put the worn cosmetics on again (after wearing / taking one off)</li>
+ *   <li>{@code /gub preview turn} - turn the model around</li>
+ * </ul>
+ * Worn cosmetics come from CosmeticsCore or HMCCosmetics, whichever is installed.
+ */
+public final class PreviewModule implements BridgeModule, Listener {
+
+    public static final String MARKER = "gub_preview";
+
+    private record Shown(String screen, PlayerDisplayHandle handle, float[] yaw) {}
+
+    private GameUIBridge plugin;
+    private final Map<UUID, Shown> shown = new HashMap<>();
+
+    @Override public String id() { return "preview"; }
+    @Override public String configKey() { return "preview"; }
+    @Override public String requiredPlugin() { return "GameUI"; }
+
+    @Override
+    public void enable(GameUIBridge plugin) {
+        this.plugin = plugin;
+        Bukkit.getPluginManager().registerEvents(this, plugin);
+    }
+
+    @Override
+    public void disable() {
+        HandlerList.unregisterAll(this);
+        for (Shown s : shown.values()) despawn(s);
+        shown.clear();
+    }
+
+    @Override public String placeholder(OfflinePlayer player, String params) { return null; }
+
+    @Override
+    public boolean action(Player player, String[] args) {
+        if (args.length < 1) return false;
+        Shown s = shown.get(player.getUniqueId());
+        switch (args[0].toLowerCase(Locale.ROOT)) {
+            case "refresh" -> {
+                // the click that wears a cosmetic runs first; the cosmetic plugin needs a moment to list it
+                if (s != null) Bukkit.getScheduler().runTaskLater(plugin, () -> dress(player, s), 6L);
+            }
+            case "turn" -> {
+                if (s != null && s.handle().alive()) {
+                    s.yaw()[0] = (s.yaw()[0] + 180f) % 360f;
+                    s.handle().setYaw(s.yaw()[0], 10);
+                }
+            }
+            default -> { return false; }
+        }
+        return true;
+    }
+
+    @Override
+    public List<String> tabComplete(Player player, String[] args) {
+        return args.length == 1 ? List.of("refresh", "turn") : List.of();
+    }
+
+    @EventHandler
+    public void onOpen(GuiOpenEvent e) {
+        Player p = e.getPlayer();
+        clear(p);
+        if (e.getCustomGui() == null) return;
+        ScreenElementPart box = null;
+        for (ScreenElementPart part : e.getCustomGui().getElements()) {
+            if (MARKER.equals(part.getId())) { box = part; break; }
+        }
+        if (box == null) return;
+        ScreenElementPart b = box;
+        // the screen is still being built: spawn on the next tick
+        Bukkit.getScheduler().runTask(plugin, () -> spawn(p, e.getScreenId(), b));
+    }
+
+    @EventHandler
+    public void onClose(GuiCloseEvent e) {
+        Shown s = shown.get(e.getPlayer().getUniqueId());
+        if (s != null && Objects.equals(s.screen(), e.getScreenId())) clear(e.getPlayer());
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent e) { clear(e.getPlayer()); }
+
+    private void spawn(Player p, String screen, ScreenElementPart box) {
+        if (!p.isOnline()) return;
+        var api = GameUIApiProvider.find().map(GameUIApiProvider::getPlayerDisplayApi).orElse(null);
+        if (api == null) return;
+        ConfigurationSection c = cfg();
+        float yaw = (float) c.getDouble("yaw", 180);
+        double h = box.getHeight() * c.getDouble("height", 0.82);
+        PlayerPreviewRequest req = PlayerPreviewRequest.builder()
+                .profile(p.getPlayerProfile())
+                .screenX(box.getX() + c.getDouble("offset-x", 0))
+                .screenY(box.getY() + c.getDouble("offset-y", 0))
+                .heightPx(h)
+                .yawDegrees(yaw)
+                .build();
+        if (c.getBoolean("debug", false)) {
+            plugin.getLogger().info("preview " + screen + ": box x=" + box.getX() + " y=" + box.getY()
+                    + " w=" + box.getWidth() + " h=" + box.getHeight() + " -> height " + h);
+        }
+        PlayerDisplayHandle handle;
+        try {
+            handle = api.spawnPreview(p, req);
+        } catch (Throwable t) {
+            plugin.getLogger().warning("Player preview failed: " + t);
+            return;
+        }
+        if (handle == null) return;
+        Shown s = new Shown(screen, handle, new float[]{yaw});
+        shown.put(p.getUniqueId(), s);
+        dress(p, s);
+    }
+
+    /** Attach every worn cosmetic again. */
+    private void dress(Player p, Shown s) {
+        if (!p.isOnline() || shown.get(p.getUniqueId()) != s || !s.handle().alive()) return;
+        s.handle().clearAttachments();
+        int n = 0;
+        for (Worn w : worn(p)) {
+            if (w.item() == null || w.item().getType().isAir()) continue;
+            ConfigurationSection c = cfg().getConfigurationSection("slots." + w.kind());
+            if (c == null || !c.getBoolean("show", true)) continue;
+            List<Double> off = c.getDoubleList("offset");
+            float sc = (float) c.getDouble("scale", 1.0);
+            PlayerDisplayAttachment a = PlayerDisplayAttachment.builder()
+                    .ridesPart("head".equals(w.kind()) ? PlayerPart.HEAD : PlayerPart.TORSO)
+                    .itemContext(ItemContext.HEAD)
+                    .offset(off.size() == 3 ? new Vector3f(off.get(0).floatValue(), off.get(1).floatValue(), off.get(2).floatValue()) : new Vector3f())
+                    .scale(new Vector3f(sc, sc, sc))
+                    .build();
+            try {
+                s.handle().attach("c" + (n++), w.item(), a);
+            } catch (Throwable t) {
+                plugin.getLogger().warning("Could not attach a cosmetic to the preview: " + t);
+            }
+        }
+    }
+
+    private void clear(Player p) {
+        Shown s = shown.remove(p.getUniqueId());
+        if (s != null) despawn(s);
+    }
+
+    private static void despawn(Shown s) {
+        try { if (s.handle().alive()) s.handle().despawn(); } catch (Throwable ignored) {}
+    }
+
+    private ConfigurationSection cfg() {
+        ConfigurationSection c = plugin.getConfig().getConfigurationSection("modules.preview");
+        return c != null ? c : plugin.getConfig().createSection("modules.preview");
+    }
+
+    /** kind = head / back / balloon */
+    record Worn(String kind, ItemStack item) {}
+
+    private static List<Worn> worn(Player p) {
+        List<Worn> out = new ArrayList<>();
+        try {
+            if (Bukkit.getPluginManager().isPluginEnabled("CosmeticsCore")) PreviewCosmetics.cmc(p, out);
+            if (Bukkit.getPluginManager().isPluginEnabled("HMCCosmetics")) PreviewCosmetics.hmcc(p, out);
+        } catch (Throwable ignored) {   // a cosmetic plugin version with another API: no cosmetics on the preview
+        }
+        return out;
+    }
+}

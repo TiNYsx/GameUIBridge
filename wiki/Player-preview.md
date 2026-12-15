@@ -1,0 +1,34 @@
+# Player preview
+
+Shows the player's own model, wearing their worn cosmetics (CosmeticsCore or HMCCosmetics), inside a GameUI screen.
+
+## Use it in a screen
+Give any element the id `gub_preview`. Its box decides where the model stands and how tall it is. The model appears when the screen opens and is removed when the screen closes.
+
+```yaml
+- type: IMAGE
+  id: gub_preview
+  sprite: blank.png
+  position: { x: 360, y: 540 }
+  size: { width: 328, height: 448 }
+  layer: 6
+  actions:
+    - { type: RUN_COMMAND, target: 'gub preview turn' }
+```
+
+## Commands (run by the player)
+| Command | What it does |
+|---|---|
+| `/gub preview refresh` | Puts the worn cosmetics on the model again. Add it to the click that wears or removes a cosmetic. |
+| `/gub preview turn` | Turns the model around. |
+
+## Config (`modules.preview`)
+| Key | Default | Meaning |
+|---|---|---|
+| `yaw` | 180 | Direction the model faces (180 = towards the viewer) |
+| `height` | 0.82 | Model height as a share of the box height |
+| `offset-x`, `offset-y` | 0 | Move the model inside the box |
+| `debug` | false | Logs the box position when a preview spawns |
+| `slots.<head/back/balloon>` | | `show`, `offset: [x, y, z]` and `scale` for each kind of cosmetic |
+
+Needs GameUI 0.0.35.1 or newer.

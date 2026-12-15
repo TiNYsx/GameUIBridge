@@ -17,6 +17,19 @@ modules:
   hmccosmetics: { enabled: true }
   mcpets: { enabled: true }
   dailyrewards: { enabled: true }
+  # Player preview: your own model with the worn cosmetics, on any screen that has an element with id gub_preview.
+  # /gub preview refresh (after wearing a cosmetic) and /gub preview turn
+  preview:
+    enabled: true
+    yaw: 180            # 180 = facing the viewer
+    height: 0.82        # model height, as a share of the gub_preview box height
+    offset-x: 0
+    offset-y: 0
+    debug: false        # log the box position when a preview spawns (for placing it)
+    slots:              # where each kind of cosmetic sits: offset x y z (blocks), scale
+      head:    { show: true, offset: [0.0, 0.0, 0.0], scale: 1.0 }
+      back:    { show: true, offset: [0.0, 0.0, 0.0], scale: 1.0 }
+      balloon: { show: true, offset: [0.7, 1.4, 0.0], scale: 1.0 }
 
 # Minimum time between two /gub actions of the same player (ms): a double click or a macro can't run one twice.
 action-cooldown-ms: 250

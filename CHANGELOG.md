@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.1.0 — not released
+- Player preview: the player's model with worn cosmetics on any screen element `gub_preview` (/gub preview refresh|turn)
 - Security review: every action checks the plugin's own permission (battlepass.use / block, odailyquests.progress,
   mcpets.use + pet permission, cosmeticscore / hmccosmetics dye); EconomyShopGUI now always checks section permissions
   and requirements (the short API call skipped them); BattlePass premium unlock can't be paid twice and is refunded if
