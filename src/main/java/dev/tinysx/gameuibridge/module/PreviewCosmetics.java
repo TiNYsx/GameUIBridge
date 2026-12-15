@@ -57,8 +57,9 @@ final class PreviewCosmetics {
             if (user == null) return;
             for (var c : user.getCosmetics()) {
                 String slot = c.getSlot().getName().toUpperCase(java.util.Locale.ROOT);
-                String kind = slot.contains("HELMET") ? "head" : slot.contains("BACKPACK") ? "back" : slot.contains("BALLOON") ? "balloon" : null;
-                if (kind == null) continue;   // hand items and armour pieces: the player model shows armour itself
+                String kind = slot.contains("HELMET") ? "head" : slot.contains("BACKPACK") ? "back" : slot.contains("BALLOON") ? "balloon"
+                        : slot.contains("OFFHAND") ? "hand" : null;
+                if (kind == null) continue;   // armour pieces and main-hand items: not drawn on the preview
                 var item = user.getUserCosmeticItem(c);
                 if (item != null) out.add(new PreviewModule.Worn(kind, item));
             }
