@@ -26,7 +26,8 @@ Give any element the id `gub_preview`. Its box decides where the model stands an
 | Key | Default | Meaning |
 |---|---|---|
 | `yaw` | 180 | Direction the model faces (180 = towards the viewer) |
-| `height` | 0.82 | Model height as a share of the box height |
+| `height` | 0.78 | Model height as a share of the box height |
+| `feet` | 0.1 | Where the feet stand, measured up from the bottom of the box |
 | `offset-x`, `offset-y` | 0 | Move the model inside the box |
 | `debug` | false | Logs the box position when a preview spawns |
 | `slots.<head/back/balloon>` | | `show`, `offset: [x, y, z]` and `scale` for each kind of cosmetic |

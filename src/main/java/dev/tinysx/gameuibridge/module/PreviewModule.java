@@ -115,11 +115,13 @@ public final class PreviewModule implements BridgeModule, Listener {
         if (api == null) return;
         ConfigurationSection c = cfg();
         float yaw = (float) c.getDouble("yaw", 180);
-        double h = box.getHeight() * c.getDouble("height", 0.82);
+        double h = box.getHeight() * c.getDouble("height", 0.78);
+        // GameUI stands the model with its feet on screenY: put the feet near the bottom of the box
+        double feet = box.getY() - box.getHeight() / 2.0 + box.getHeight() * c.getDouble("feet", 0.1);
         PlayerPreviewRequest req = PlayerPreviewRequest.builder()
                 .profile(p.getPlayerProfile())
                 .screenX(box.getX() + c.getDouble("offset-x", 0))
-                .screenY(box.getY() + c.getDouble("offset-y", 0))
+                .screenY(feet + c.getDouble("offset-y", 0))
                 .heightPx(h)
                 .yawDegrees(yaw)
                 .build();
