@@ -26,6 +26,7 @@ Give any element the id `gub_preview`. Its box decides where the model stands an
 | Key | Default | Meaning |
 |---|---|---|
 | `yaw` | 0 | Direction the model faces (0 = towards the viewer) |
+| `face-camera` | 1.0 | Turns the model towards the camera when the box is away from the screen centre (0 = off, -1.0 = the other way) |
 | `height` | 0.78 | Model height as a share of the box height |
 | `feet` | 0.1 | Where the feet stand, measured up from the bottom of the box |
 | `offset-x`, `offset-y` | 0 | Move the model inside the box |

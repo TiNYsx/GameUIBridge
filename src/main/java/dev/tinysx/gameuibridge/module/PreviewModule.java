@@ -115,6 +115,10 @@ public final class PreviewModule implements BridgeModule, Listener {
         if (api == null) return;
         ConfigurationSection c = cfg();
         float yaw = (float) c.getDouble("yaw", 0);
+        // a box away from the screen centre is seen from the side: turn the model towards the camera
+        // (camera 771 canvas px away = 540 / tan(35 deg), Minecraft's default 70 deg FOV)
+        double face = c.getDouble("face-camera", 1.0);
+        if (face != 0) yaw -= (float) (face * Math.toDegrees(Math.atan((box.getX() - 960.0) / -771.0)));
         double h = box.getHeight() * c.getDouble("height", 0.78);
         // GameUI stands the model with its feet on screenY: put the feet near the bottom of the box
         double feet = box.getY() - box.getHeight() / 2.0 + box.getHeight() * c.getDouble("feet", 0.1);
