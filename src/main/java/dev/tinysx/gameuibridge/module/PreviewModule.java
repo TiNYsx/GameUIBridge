@@ -67,12 +67,28 @@ public final class PreviewModule implements BridgeModule, Listener {
         switch (args[0].toLowerCase(Locale.ROOT)) {
             case "refresh" -> {
                 // the click that wears a cosmetic runs first; the cosmetic plugin needs a moment to list it
-                if (s != null) Bukkit.getScheduler().runTaskLater(plugin, () -> dress(player, s), 6L);
+                if (s != null) {   // again a bit later: some cosmetic plugins put the cosmetic on asynchronously
+                    Bukkit.getScheduler().runTaskLater(plugin, () -> dress(player, s), 6L);
+                    Bukkit.getScheduler().runTaskLater(plugin, () -> dress(player, s), 30L);
+                }
             }
             case "turn" -> {
                 if (s != null && s.handle().alive()) {
                     s.yaw()[0] = (s.yaw()[0] + 180f) % 360f;
                     s.handle().setYaw(s.yaw()[0], 10);
+                }
+            }
+            case "set" -> {   // admin: /gub preview set <head|back|hand|balloon> <x> <y> <z> <scale> - place a slot live, saved to config
+                if (!player.hasPermission("gameuibridge.admin") || args.length < 6) return true;
+                try {
+                    String path = "modules.preview.slots." + args[1].toLowerCase(Locale.ROOT);
+                    plugin.getConfig().set(path + ".offset", List.of(Double.parseDouble(args[2]), Double.parseDouble(args[3]), Double.parseDouble(args[4])));
+                    plugin.getConfig().set(path + ".scale", Double.parseDouble(args[5]));
+                    plugin.saveConfig();
+                    if (s != null) dress(player, s);
+                    player.sendMessage("preview " + args[1] + " -> offset " + args[2] + " " + args[3] + " " + args[4] + ", scale " + args[5]);
+                } catch (NumberFormatException ex) {
+                    player.sendMessage("/gub preview set <head|back|hand|balloon> <x> <y> <z> <scale>");
                 }
             }
             default -> { return false; }
@@ -82,7 +98,7 @@ public final class PreviewModule implements BridgeModule, Listener {
 
     @Override
     public List<String> tabComplete(Player player, String[] args) {
-        return args.length == 1 ? List.of("refresh", "turn") : List.of();
+        return args.length == 1 ? List.of("refresh", "turn", "set") : args.length == 2 && args[0].equalsIgnoreCase("set") ? List.of("head", "back", "hand", "balloon") : List.of();
     }
 
     @EventHandler
@@ -116,9 +132,9 @@ public final class PreviewModule implements BridgeModule, Listener {
         ConfigurationSection c = cfg();
         float yaw = (float) c.getDouble("yaw", 0);
         // a box away from the screen centre is seen from the side: turn the model towards the camera
-        // (camera 771 canvas px away = 540 / tan(35 deg), Minecraft's default 70 deg FOV)
+        // (the camera sits about 912 canvas px from GameUI's screen: measured in game)
         double face = c.getDouble("face-camera", 1.0);
-        if (face != 0) yaw -= (float) (face * Math.toDegrees(Math.atan((box.getX() - 960.0) / -771.0)));
+        if (face != 0) yaw -= (float) (face * Math.toDegrees(Math.atan((box.getX() - 960.0) / -c.getDouble("camera-distance", 912))));
         double h = box.getHeight() * c.getDouble("height", 0.78);
         // GameUI stands the model with its feet on screenY: put the feet near the bottom of the box
         double feet = box.getY() - box.getHeight() / 2.0 + box.getHeight() * c.getDouble("feet", 0.1);
@@ -163,7 +179,10 @@ public final class PreviewModule implements BridgeModule, Listener {
                     .itemContext(hand ? ItemContext.THIRD_PERSON_RIGHT_HAND : ItemContext.HEAD)
                     .offset(off.size() == 3 ? new Vector3f(off.get(0).floatValue(), off.get(1).floatValue(), off.get(2).floatValue()) : new Vector3f())
                     .scale(new Vector3f(sc, sc, sc))
+                    .yawDegrees((float) c.getDouble("yaw", 0))
                     .build();
+            if (cfg().getBoolean("debug", false))
+                plugin.getLogger().info("preview attach " + w.kind() + " " + w.item().getType() + " offset=" + off + " scale=" + sc);
             try {
                 s.handle().attach("c" + (n++), w.item(), a);
             } catch (Throwable t) {

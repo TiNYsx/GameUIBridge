@@ -22,7 +22,8 @@ final class PreviewCosmetics {
             for (var eq : profile.getEquipped().values()) {
                 var c = eq.getCosmetic();
                 if (!(c instanceof io.lumine.cosmetics.api.cosmetics.ItemCosmetic ic)) continue;
-                String t = String.valueOf(c.getType()).toUpperCase(java.util.Locale.ROOT);
+                // the cosmetic's class says what it is (Hat, BackAccessory, Offhand); its type string is the fallback
+                String t = (c.getClass().getSimpleName() + " " + c.getType()).toUpperCase(java.util.Locale.ROOT);
                 String kind = t.contains("HAT") || t.contains("HEAD") ? "head" : t.contains("BACK") ? "back"
                         : t.contains("OFFHAND") || t.contains("HAND") ? "hand" : null;
                 if (kind == null) continue;
