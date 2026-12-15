@@ -183,11 +183,33 @@ public final class PreviewModule implements BridgeModule, Listener {
                     .build();
             if (cfg().getBoolean("debug", false))
                 plugin.getLogger().info("preview attach " + w.kind() + " " + w.item().getType() + " offset=" + off + " scale=" + sc);
+            ItemStack shown = previewItem(w.item(), c.getString("model", ""));
             try {
-                s.handle().attach("c" + (n++), w.item(), a);
+                s.handle().attach("c" + (n++), shown, a);
             } catch (Throwable t) {
                 plugin.getLogger().warning("Could not attach a cosmetic to the preview: " + t);
             }
+        }
+    }
+
+    /**
+     * Optional preview-only model: slots.<kind>.model = "ns:prefix/{namespace}/{path}" swaps the item's model
+     * (e.g. a held pose made for the preview) while the real item is left alone. Missing model = unchanged.
+     */
+    private static ItemStack previewItem(ItemStack item, String template) {
+        if (template == null || template.isBlank()) return item;
+        try {
+            ItemStack copy = item.clone();
+            var meta = copy.getItemMeta();
+            if (meta == null || !meta.hasItemModel()) return item;
+            var key = meta.getItemModel();
+            var nk = org.bukkit.NamespacedKey.fromString(template.replace("{namespace}", key.getNamespace()).replace("{path}", key.getKey()));
+            if (nk == null) return item;
+            meta.setItemModel(nk);
+            copy.setItemMeta(meta);
+            return copy;
+        } catch (Throwable t) {
+            return item;
         }
     }
 

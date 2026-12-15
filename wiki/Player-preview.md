@@ -33,6 +33,6 @@ Give any element the id `gub_preview`. Its box decides where the model stands an
 | `feet` | 0.15 | Where the feet stand, measured up from the bottom of the box |
 | `offset-x`, `offset-y` | 0 | Move the model inside the box |
 | `debug` | false | Logs the box position when a preview spawns |
-| `slots.<head/back/hand/balloon>` | | `show`, `offset: [x, y, z]`, `scale` and `yaw` for each kind of cosmetic |
+| `slots.<head/back/hand/balloon>` | | `show`, `offset: [x, y, z]`, `scale`, `yaw` and an optional `model` for each kind of cosmetic. `model` (e.g. `mypack:held/{namespace}/{path}`) shows the cosmetic with another item model on the preview only, for a pose made for it; the real item is not changed |
 
 Needs GameUI 0.0.35.1 or newer.
