@@ -18,7 +18,7 @@
 
 ## ✨ What it does
 
-GameUI draws beautiful screens, but it can only show what other plugins expose through PlaceholderAPI and only click
+[GameUI](https://builtbybit.com/resources/gameui-zero-delay-cursor-guis-and-hud.120765/) draws beautiful screens, but it can only show what other plugins expose through PlaceholderAPI and only click
 what they allow through commands. Many plugins keep their best parts locked inside their own chest menus:
 claiming a battle pass tier, handing in a quest, dyeing a cosmetic, buying an enchanted item…
 
@@ -39,18 +39,18 @@ claiming a battle pass tier, handing in a quest, dyeing a cosmetic, buying an en
 
 | Plugin | Tested version | Module | Status |
 |---|---|---|---|
-| BattlePass (AdvancedPlugins) | 5.0.12 | `battlepass` | ✅ claim, claim all, unlock premium, tier states |
-| Jobs Reborn | 5.2.6.7 | `jobs` | ✅ quest list with progress |
-| O'DailyQuests | 3.0.14 | `odailyquests` | ✅ hand in GET quests, quest states |
-| EconomyShopGUI | 7.3.4 | `economyshopgui` | ✅ buy / sell with ESGUI's rules |
-| CosmeticsCore | 1.3.16 | `cosmeticscore` | ✅ owned, worn, dye |
-| HMCCosmetics + HibiscusCommons | 2.9.2 / 0.9.3 | `hmccosmetics` | ✅ owned, worn, dye in one step |
-| MCPets | 4.2.1 | `mcpets` | ✅ summon as the player |
-| DailyRewards | 2.14.0 | `dailyrewards` | ✅ ready / premium (language-proof) |
-| PlayerPoints | 3.3.5 | — | ✅ works through PlaceholderAPI already |
-| MythicCosmetics, BankPlus, BetterRTP | 5.14.0, 6.4, 3.6.13 | — | ✅ no module needed: their own commands and placeholders already cover everything a screen needs |
+| [BattlePass](https://www.spigotmc.org/resources/63076/) (AdvancedPlugins) | 5.0.12 | `battlepass` | ✅ claim, claim all, unlock premium, tier states |
+| [Jobs Reborn](https://www.spigotmc.org/resources/4216/) | 5.2.6.7 | `jobs` | ✅ quest list with progress |
+| [O'DailyQuests](https://www.spigotmc.org/resources/odailyquests-daily-quests-plugin-1-16-1-21.100990/) | 3.0.14 | `odailyquests` | ✅ hand in GET quests, quest states |
+| [EconomyShopGUI](https://www.spigotmc.org/resources/69927/) | 7.3.4 | `economyshopgui` | ✅ buy / sell with ESGUI's rules |
+| [CosmeticsCore](https://www.spigotmc.org/resources/105324/) | 1.3.16 | `cosmeticscore` | ✅ owned, worn, dye |
+| [HMCCosmetics](https://www.spigotmc.org/resources/hmccosmetics.100107/) + HibiscusCommons | 2.9.2 / 0.9.3 | `hmccosmetics` | ✅ owned, worn, dye in one step |
+| [MCPets](https://www.spigotmc.org/resources/97628/) | 4.2.1 | `mcpets` | ✅ summon as the player |
+| [DailyRewards](https://www.spigotmc.org/resources/81780/) | 2.14.0 | `dailyrewards` | ✅ ready / premium (language-proof) |
+| [PlayerPoints](https://www.spigotmc.org/resources/playerpoints.80745/) | 3.3.5 | — | ✅ works through PlaceholderAPI already |
+| [MythicCosmetics](https://mythiccraft.io/index.php?resources/mythiccosmetics.818/), [BankPlus](https://www.spigotmc.org/resources/93130/), [BetterRTP](https://www.spigotmc.org/resources/betterrtp-random-wild-teleport.36081/) | 5.14.0, 6.4, 3.6.13 | — | ✅ no module needed: their own commands and placeholders already cover everything a screen needs |
 
-**Test server:** Paper 26.3 (build 262) · GameUI 0.0.35.1 · PlaceholderAPI 2.12.3 · Nexo 1.30 · Vault · CMI 9.8.11.3
+**Test server:** [Paper](https://papermc.io/downloads/paper) 26.3 (build 262) · [GameUI](https://builtbybit.com/resources/gameui-zero-delay-cursor-guis-and-hud.120765/) 0.0.35.1 · [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/) 2.12.3 · [Nexo](https://polymart.org/r/6901) 1.30 · [Vault](https://www.spigotmc.org/resources/vault.34315/) · [CMI](https://www.spigotmc.org/resources/3742/) 9.8.11.3
 
 
 
@@ -59,7 +59,7 @@ claiming a battle pass tier, handing in a quest, dyeing a cosmetic, buying an en
 ## 📦 Installation
 
 1. Download `GameUIBridge-x.y.z.jar` from [Releases](../../releases).
-2. Drop it into `plugins/` together with **PlaceholderAPI** (required) and the plugins you use.
+2. Drop it into `plugins/` together with **[PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/)** (required) and the plugins you use.
 3. Start the server once. `plugins/GameUIBridge/config.yml` is created with every module **on** — turn off the ones you don't want.
 4. Use the bridge placeholders and commands in your own GameUI screens (any screen pack can use them).
 5. `/gub reload` after editing the config. `/gub status` shows which modules are active.
