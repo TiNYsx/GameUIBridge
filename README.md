@@ -12,6 +12,11 @@
 
 </div>
 
+> [!IMPORTANT]
+> **GameUI Bridge is not an official GameUI plugin.** It is an independent add-on made by tinysx, built so that GameUI screens can use other plugins' functions.
+> All credit for the screens, cursor and rendering goes to the [GameUI](https://builtbybit.com/resources/gameui-zero-delay-cursor-guis-and-hud.120765/) team, whose amazing work makes all of this possible. Please support them by getting GameUI from its official page.
+> GameUI Bridge is not made or supported by the GameUI team, so please report any GameUI Bridge issues here instead of to them.
+
 ---
 
 ## ✨ What it does
