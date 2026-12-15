@@ -33,7 +33,7 @@ modules:
                         # place them live in game with /gub preview set <slot> <x> <y> <z> <scale> (admin)
       head:    { show: true, offset: [0.0, 1.5, 0.0], scale: 0.625, yaw: 180 }
       back:    { show: true, offset: [0.0, 3.3, 0.0], scale: 0.625, yaw: 180 }
-      hand:    { show: true, offset: [0.0, 0.0, 0.0], scale: 0.625, yaw: 0 }
+      hand:    { show: true, offset: [-0.35, 0.7, 0.0], scale: 0.625, yaw: 0 }
       balloon: { show: true, offset: [0.7, 1.4, 0.0], scale: 0.625, yaw: 0 }
 
 # Minimum time between two /gub actions of the same player (ms): a double click or a macro can't run one twice.
