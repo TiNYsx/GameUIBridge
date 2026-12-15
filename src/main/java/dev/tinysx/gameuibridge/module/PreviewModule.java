@@ -181,7 +181,7 @@ public final class PreviewModule implements BridgeModule, Listener {
             if (rightArm && off.size() == 3) off = List.of(-off.get(0), off.get(1), off.get(2));
             PlayerDisplayAttachment a = PlayerDisplayAttachment.builder()
                     .ridesPart("head".equals(w.kind()) ? PlayerPart.HEAD : hand ? (rightArm ? PlayerPart.RIGHT_ARM : PlayerPart.LEFT_ARM) : PlayerPart.TORSO)
-                    .itemContext(hand ? ItemContext.THIRD_PERSON_RIGHT_HAND : ItemContext.HEAD)
+                    .itemContext(context(c.getString("context", ""), hand ? ItemContext.THIRD_PERSON_RIGHT_HAND : ItemContext.HEAD))
                     .offset(off.size() == 3 ? new Vector3f(off.get(0).floatValue(), off.get(1).floatValue(), off.get(2).floatValue()) : new Vector3f())
                     .scale(new Vector3f(sc, sc, sc))
                     .yawDegrees((float) c.getDouble("yaw", 0))
@@ -217,6 +217,12 @@ public final class PreviewModule implements BridgeModule, Listener {
         } catch (Throwable t) {
             return item;
         }
+    }
+
+    /** slots.<kind>.context: which display of the item model GameUI applies (HEAD, THIRD_PERSON_RIGHT_HAND, FIXED, ...) */
+    private static ItemContext context(String name, ItemContext fallback) {
+        if (name == null || name.isBlank()) return fallback;
+        try { return ItemContext.valueOf(name.trim().toUpperCase(Locale.ROOT)); } catch (IllegalArgumentException e) { return fallback; }
     }
 
     private void clear(Player p) {
