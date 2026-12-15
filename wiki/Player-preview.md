@@ -21,7 +21,7 @@ Give any element the id `gub_preview`. Its box decides where the model stands an
 |---|---|
 | `/gub preview refresh` | Puts the worn cosmetics on the model again. Add it to the click that wears or removes a cosmetic. |
 | `/gub preview turn` | Turns the model around. |
-| `/gub preview set <slot> <x> <y> <z> <scale>` | Admin: moves one kind of cosmetic on the preview live and saves it to the config. |
+| `/gub preview set <slot> <x> <y> <z> <scale> [yaw]` | Admin: moves one kind of cosmetic on the preview live and saves it to the config. |
 
 ## Config (`modules.preview`)
 | Key | Default | Meaning |

@@ -78,17 +78,19 @@ public final class PreviewModule implements BridgeModule, Listener {
                     s.handle().setYaw(s.yaw()[0], 10);
                 }
             }
-            case "set" -> {   // admin: /gub preview set <head|back|hand|balloon> <x> <y> <z> <scale> - place a slot live, saved to config
+            case "set" -> {   // admin: /gub preview set <head|back|hand|balloon> <x> <y> <z> <scale> [yaw] - place a slot live, saved to config
                 if (!player.hasPermission("gameuibridge.admin") || args.length < 6) return true;
                 try {
                     String path = "modules.preview.slots." + args[1].toLowerCase(Locale.ROOT);
                     plugin.getConfig().set(path + ".offset", List.of(Double.parseDouble(args[2]), Double.parseDouble(args[3]), Double.parseDouble(args[4])));
                     plugin.getConfig().set(path + ".scale", Double.parseDouble(args[5]));
+                    if (args.length > 6) plugin.getConfig().set(path + ".yaw", Double.parseDouble(args[6]));
                     plugin.saveConfig();
                     if (s != null) dress(player, s);
-                    player.sendMessage("preview " + args[1] + " -> offset " + args[2] + " " + args[3] + " " + args[4] + ", scale " + args[5]);
+                    player.sendMessage("preview " + args[1] + " -> offset " + args[2] + " " + args[3] + " " + args[4] + ", scale " + args[5]
+                            + (args.length > 6 ? ", yaw " + args[6] : ""));
                 } catch (NumberFormatException ex) {
-                    player.sendMessage("/gub preview set <head|back|hand|balloon> <x> <y> <z> <scale>");
+                    player.sendMessage("/gub preview set <head|back|hand|balloon> <x> <y> <z> <scale> [yaw]");
                 }
             }
             default -> { return false; }
