@@ -188,9 +188,8 @@ public final class PreviewModule implements BridgeModule, Listener {
                     .build();
             if (cfg().getBoolean("debug", false))
                 plugin.getLogger().info("preview attach " + w.kind() + " " + w.item().getType() + " offset=" + off + " scale=" + sc);
-            // GameUI holds items with the right-hand pose only: on the right arm the real item is exactly right;
-            // on the left arm the slot's model (a left-hand pose) is used when one is set
-            ItemStack shown = rightArm ? w.item() : previewItem(w.item(), c.getString("model", ""));
+            // the slot's preview model ({arm} = right / left), when set; GameUI's own held-item pose differs from Minecraft's
+            ItemStack shown = previewItem(w.item(), c.getString("model", "").replace("{arm}", rightArm ? "right" : "left"));
             try {
                 s.handle().attach("c" + (n++), shown, a);
             } catch (Throwable t) {

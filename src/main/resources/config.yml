@@ -31,7 +31,7 @@ modules:
     debug: false        # log the box position when a preview spawns (for placing it)
     slots:              # where each kind of cosmetic sits: offset x y z (blocks), scale, yaw (degrees)
                         # place them live in game with /gub preview set <slot> <x> <y> <z> <scale> [yaw] (admin)
-                        # model: optional preview-only item model, e.g. "mypack:held/{namespace}/{path}" (the real item is not changed)
+                        # model: optional preview-only item model, e.g. "mypack:held_{arm}/{namespace}/{path}" ({arm} = right / left; the real item is not changed)
       head:    { show: true, offset: [0.0, 1.5, 0.0], scale: 0.625, yaw: 180 }
       back:    { show: true, offset: [0.0, 3.3, 0.0], scale: 0.625, yaw: 180 }
       hand:    { show: true, offset: [-0.375, 0.75, -0.125], scale: 1.0, yaw: 0 }
