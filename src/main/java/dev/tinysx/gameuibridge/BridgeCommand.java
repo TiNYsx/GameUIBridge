@@ -37,10 +37,13 @@ final class BridgeCommand implements TabExecutor {
         }
         if (!(sender instanceof Player player)) return true;
         if (!player.hasPermission("gameuibridge.use")) return true;
-        // one action per player at a time: a double click or a macro can't run the same purchase / claim twice in a row
-        long now = System.currentTimeMillis();
-        Long last = lastAction.put(player.getUniqueId(), now);
-        if (last != null && now - last < plugin.getConfig().getLong("action-cooldown-ms", 250)) return true;
+        // one action per player at a time: a double click or a macro can't run the same purchase / claim twice in a row.
+        // The preview (refresh / turn) changes nothing and often follows another action in the same click: no cooldown.
+        if (!args[0].equalsIgnoreCase("preview")) {
+            long now = System.currentTimeMillis();
+            Long last = lastAction.put(player.getUniqueId(), now);
+            if (last != null && now - last < plugin.getConfig().getLong("action-cooldown-ms", 250)) return true;
+        }
         BridgeModule m = modules.get(args[0].toLowerCase(Locale.ROOT));
         if (m == null) {
             player.sendMessage(MiniMessage.miniMessage().deserialize(plugin.getConfig().getString("messages.prefix", "")
