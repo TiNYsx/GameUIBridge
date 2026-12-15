@@ -29,8 +29,8 @@ Give any element the id `gub_preview`. Its box decides where the model stands an
 | `yaw` | 0 | Direction the model faces (0 = towards the viewer) |
 | `face-camera` | 1.0 | Turns the model towards the camera when the box is away from the screen centre (0 = off, -1.0 = the other way) |
 | `camera-distance` | 912 | How far the camera is from the screen, in canvas pixels; larger turns the model less |
-| `height` | 0.78 | Model height as a share of the box height |
-| `feet` | 0.1 | Where the feet stand, measured up from the bottom of the box |
+| `height` | 0.585 | Model height as a share of the box height |
+| `feet` | 0.15 | Where the feet stand, measured up from the bottom of the box |
 | `offset-x`, `offset-y` | 0 | Move the model inside the box |
 | `debug` | false | Logs the box position when a preview spawns |
 | `slots.<head/back/hand/balloon>` | | `show`, `offset: [x, y, z]`, `scale` and `yaw` for each kind of cosmetic |

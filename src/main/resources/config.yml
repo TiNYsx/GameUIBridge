@@ -24,8 +24,8 @@ modules:
     yaw: 0              # 0 = facing the viewer
     face-camera: 1.0    # turn the model towards the camera when the box is off-centre (0 = off, -1.0 = turn the other way)
     camera-distance: 912  # canvas px from the camera to the screen (larger = turn less)
-    height: 0.78        # model height, as a share of the gub_preview box height
-    feet: 0.1           # where the feet stand, from the bottom of the box (share of its height)
+    height: 0.585       # model height, as a share of the gub_preview box height
+    feet: 0.15          # where the feet stand, from the bottom of the box (share of its height)
     offset-x: 0
     offset-y: 0
     debug: false        # log the box position when a preview spawns (for placing it)
