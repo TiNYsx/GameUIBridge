@@ -209,7 +209,7 @@ public final class PreviewModule implements BridgeModule, Listener {
                 .screenX(box.getX() + c.getDouble("offset-x", 0))
                 .screenY(feet + c.getDouble("offset-y", 0))
                 .heightPx(h)
-                .yawDegrees(yaw);
+                .yawDegrees(c.getDouble("tilt", 0) != 0 ? 0f : yaw);   // tilting: the whole turn goes into the pose
         // clip window: "auto" registers the gub_profile box itself as one (canvas px, top-left corner, y from the top)
         int clip = 0;
         String cw = c.getString("clip-window", "auto");
@@ -250,10 +250,15 @@ public final class PreviewModule implements BridgeModule, Listener {
         double deg = c.getDouble("tilt", 0);
         if (deg == 0) return;
         try {
-            // the axis that runs left-right across the screen, seen from the model (which is turned by yaw)
-            double a = Math.toRadians(yaw + c.getDouble("tilt-axis", 0));
-            org.joml.Vector3f axis = new org.joml.Vector3f((float) Math.cos(a), 0f, (float) Math.sin(a)).normalize();
-            org.joml.Quaternionf q = new org.joml.Quaternionf().rotateAxis((float) Math.toRadians(deg), axis);
+            // the model is spawned facing straight out of the screen (yaw 0), so its own axes are the screen's:
+            // first the turn round the up axis (Minecraft yaw turns clockwise seen from above = minus round +Y),
+            // then the tilt round the screen's left-right axis (top towards the viewer) - a camera raised above the model.
+            // tilt-axis: optional extra roll of that axis (degrees), 0 = exactly the screen's.
+            double ax = Math.toRadians(c.getDouble("tilt-axis", 0));
+            org.joml.Vector3f axis = new org.joml.Vector3f((float) Math.cos(ax), (float) Math.sin(ax), 0f);
+            org.joml.Quaternionf q = new org.joml.Quaternionf()
+                    .rotateAxis((float) Math.toRadians(deg), axis)
+                    .rotateY((float) Math.toRadians(-yaw));
             // turn round the middle of what the box shows (like a camera orbiting the chest), not round the feet:
             // the model is 2 units tall (32 skin px), its feet feet-below box heights under the box
             double pivotY = c.isSet("tilt-pivot-y") ? c.getDouble("tilt-pivot-y")
