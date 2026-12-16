@@ -256,9 +256,13 @@ public final class PreviewModule implements BridgeModule, Listener {
             // tilt-axis: optional extra roll of that axis (degrees), 0 = exactly the screen's.
             double ax = Math.toRadians(c.getDouble("tilt-axis", 0));
             org.joml.Vector3f axis = new org.joml.Vector3f((float) Math.cos(ax), (float) Math.sin(ax), 0f);
-            org.joml.Quaternionf q = new org.joml.Quaternionf()
-                    .rotateAxis((float) Math.toRadians(deg), axis)
-                    .rotateY((float) Math.toRadians(-yaw));
+            // pose-yaw-sign / pose-order: GameUI's part frame is not documented - these let the turn and the tilt be
+            // matched to it from the config (/gub reload), without a new build
+            float turn = (float) Math.toRadians(c.getDouble("pose-yaw-sign", -1) * yaw + c.getDouble("pose-yaw-offset", 0));
+            float tiltRad = (float) Math.toRadians(deg);
+            org.joml.Quaternionf q = "turn-first".equalsIgnoreCase(c.getString("pose-order", "tilt-first"))
+                    ? new org.joml.Quaternionf().rotateY(turn).rotateAxis(tiltRad, axis)
+                    : new org.joml.Quaternionf().rotateAxis(tiltRad, axis).rotateY(turn);
             // turn round the middle of what the box shows (like a camera orbiting the chest), not round the feet:
             // the model is 2 units tall (32 skin px), its feet feet-below box heights under the box
             double pivotY = c.isSet("tilt-pivot-y") ? c.getDouble("tilt-pivot-y")
