@@ -37,9 +37,8 @@ Give any element the id `gub_preview`. Its box decides where the model stands an
 
 ## Profile picture (`gub_profile`)
 An element with id `gub_profile` shows a player from the waist up instead: standing still, head straight, turned to face
-the camera, with their worn cosmetics. Put the element inside a scroll window (`scrollables:` with `edge: CUT`) the size
-of the picture box: the legs go below the box and the window cuts them off. Make the window exactly as big as the element
-so there is nothing to scroll.
+the camera, with their worn cosmetics. The model is cut off at the element's box, so the legs below it are hidden.
+The element can sit in a scroll window (as below) or on its own.
 
 ```yaml
 scrollables:
@@ -58,7 +57,7 @@ Config (`modules.preview.profile`):
 | Key | Default | Meaning |
 |---|---|---|
 | `player` | `%player_name@target%` | Whose model; a GameUI placeholder. Empty or not resolved = the viewer |
-| `clip-window` | 1 | Which scroll window cuts the model. GameUI numbers a screen's `scrollables` from 1 in the order they are listed; 0 = no cut |
+| `clip-window` | auto | What cuts the model off: `auto` = the `gub_profile` box itself (the legs below it are hidden); a number = a GameUI clip window id; 0 = no cut |
 | `height` | 1.5 | Model height as a share of the box height |
 | `feet-below` | 0.57 | How far below the box the feet stand (share of the box height) |
 | `yaw` | 0 | Extra turn after facing the camera |

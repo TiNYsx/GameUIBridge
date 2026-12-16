@@ -40,7 +40,7 @@ modules:
     # facing the camera, cut off at the scroll window the element sits in.
     profile:
       player: '%player_name@target%'   # whose model (GameUI placeholder; falls back to the viewer)
-      clip-window: 1      # which scroll window cuts the model: GameUI numbers a screen's scrollables from 1 (0 = no cut)
+      clip-window: auto   # what cuts the model off: auto = the gub_profile box itself; a number = a clip window id; 0 = no cut
       height: 1.5         # model height, as a share of the gub_profile box height
       feet-below: 0.57    # how far the feet go below the bottom of the box (share of its height)
       yaw: 0              # extra turn (degrees) after facing the camera
