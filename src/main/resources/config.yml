@@ -43,7 +43,9 @@ modules:
       clip-window: auto   # what cuts the model off: auto = the gub_profile box itself; a number = a clip window id; 0 = no cut
       height: 1.5         # model height, as a share of the gub_profile box height
       feet-below: 0.57    # how far the feet go below the bottom of the box (share of its height)
-      yaw: 0              # extra turn (degrees) after facing the camera
+      yaw: 40             # turn (degrees) after facing the camera: 0 = straight at the viewer, 30-45 = isometric
+      tilt: 25            # isometric: tilt the model towards the camera (seen from above), degrees; 0 = off, negative = other way
+      tilt-axis: 0        # turns the tilt axis (degrees) if the tilt leans sideways instead of towards the camera
       offset-x: 0
       offset-y: 0
       cosmetics: true     # show the player's worn cosmetics

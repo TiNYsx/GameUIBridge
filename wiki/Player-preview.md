@@ -60,7 +60,9 @@ Config (`modules.preview.profile`):
 | `clip-window` | auto | What cuts the model off: `auto` = the `gub_profile` box itself (the legs below it are hidden); a number = a GameUI clip window id; 0 = no cut |
 | `height` | 1.5 | Model height as a share of the box height |
 | `feet-below` | 0.57 | How far below the box the feet stand (share of the box height) |
-| `yaw` | 0 | Extra turn after facing the camera |
+| `yaw` | 40 | Turn after facing the camera: 0 = straight at the viewer, 30-45 = isometric |
+| `tilt` | 25 | Isometric: tilts the whole model towards the camera (seen from above), in degrees; 0 = off, negative = the other way |
+| `tilt-axis` | 0 | Turns the tilt axis if the model leans sideways instead of towards the camera |
 | `offset-x`, `offset-y` | 0 | Move the model |
 | `cosmetics` | true | Show the player's worn cosmetics |
 

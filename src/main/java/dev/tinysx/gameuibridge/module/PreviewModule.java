@@ -201,7 +201,7 @@ public final class PreviewModule implements BridgeModule, Listener {
         double camera = c.getDouble("camera-distance", cfg().getDouble("camera-distance", 912));
         // turned towards the camera so the face looks straight out of the screen
         // (the preview model turns the other way round from the cosmetics preview's box maths: measured in game)
-        float yaw = (float) (c.getDouble("yaw", 0) + Math.toDegrees(Math.atan((box.getX() - 960.0) / -camera)));
+        float yaw = (float) (c.getDouble("yaw", 40) + Math.toDegrees(Math.atan((box.getX() - 960.0) / -camera)));
         double h = box.getHeight() * c.getDouble("height", 1.5);            // model height / box height
         double feet = box.getY() - box.getHeight() / 2.0 - box.getHeight() * c.getDouble("feet-below", 0.57);
         PlayerPreviewRequest.PlayerPreviewRequestBuilder b = PlayerPreviewRequest.builder()
@@ -236,7 +236,35 @@ public final class PreviewModule implements BridgeModule, Listener {
         if (handle == null) return;
         Shown s = new Shown(screen, handle, new float[]{yaw});
         shown.put(p.getUniqueId(), s);
+        tilt(handle, c, yaw);
         if (c.getBoolean("cosmetics", true) && shownPlayer.isOnline()) dress(shownPlayer, s, p);
+    }
+
+    /**
+     * Isometric look: tilt the whole model towards the camera (seen from above) by turning every body part the same
+     * way round one point (the feet), so the parts stay joined. GameUI only poses parts one by one: part rotation +
+     * offset, the offset moves the part's pivot to where the tilt takes it.
+     * profile.tilt = degrees (0 = off, negative = the other way), profile.tilt-axis = extra turn of the tilt axis.
+     */
+    private void tilt(PlayerDisplayHandle handle, ConfigurationSection c, float yaw) {
+        double deg = c.getDouble("tilt", 25);
+        if (deg == 0) return;
+        try {
+            // the axis that runs left-right across the screen, seen from the model (which is turned by yaw)
+            double a = Math.toRadians(yaw + c.getDouble("tilt-axis", 0));
+            org.joml.Vector3f axis = new org.joml.Vector3f((float) Math.cos(a), 0f, (float) Math.sin(a)).normalize();
+            org.joml.Quaternionf q = new org.joml.Quaternionf().rotateAxis((float) Math.toRadians(deg), axis);
+            Map<PlayerPart, dev.hexacore.gameui.api.model.playerdisplay.PartPose> pose = new EnumMap<>(PlayerPart.class);
+            for (PlayerPart part : PlayerPart.values()) {
+                Vector3f pivot = new Vector3f(part.pivot());
+                Vector3f moved = q.transform(new Vector3f(pivot));
+                pose.put(part, new dev.hexacore.gameui.api.model.playerdisplay.PartPose(new org.joml.Quaternionf(q), moved.sub(pivot)));
+            }
+            handle.pose(pose, 0);
+            if (cfg().getBoolean("debug", false)) plugin.getLogger().info("profile tilt " + deg + " axis " + axis);
+        } catch (Throwable t) {
+            plugin.getLogger().warning("Profile tilt failed: " + t);
+        }
     }
 
     private void dress(Player p, Shown s) { dress(p, s, p); }
