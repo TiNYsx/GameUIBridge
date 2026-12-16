@@ -201,7 +201,7 @@ public final class PreviewModule implements BridgeModule, Listener {
         double camera = c.getDouble("camera-distance", cfg().getDouble("camera-distance", 912));
         // turned towards the camera so the face looks straight out of the screen
         // (the preview model turns the other way round from the cosmetics preview's box maths: measured in game)
-        float yaw = (float) (c.getDouble("yaw", 40) + Math.toDegrees(Math.atan((box.getX() - 960.0) / -camera)));
+        float yaw = (float) (c.getDouble("yaw", 45) + Math.toDegrees(Math.atan((box.getX() - 960.0) / -camera)));
         double h = box.getHeight() * c.getDouble("height", 1.5);            // model height / box height
         double feet = box.getY() - box.getHeight() / 2.0 - box.getHeight() * c.getDouble("feet-below", 0.57);
         PlayerPreviewRequest.PlayerPreviewRequestBuilder b = PlayerPreviewRequest.builder()
@@ -209,7 +209,7 @@ public final class PreviewModule implements BridgeModule, Listener {
                 .screenX(box.getX() + c.getDouble("offset-x", 0))
                 .screenY(feet + c.getDouble("offset-y", 0))
                 .heightPx(h)
-                .yawDegrees(c.getDouble("tilt", 0) != 0 ? 0f : yaw);   // tilting: the whole turn goes into the pose
+                .yawDegrees(c.getDouble("tilt", 1) != 0 ? 0f : yaw);   // tilting: the whole turn goes into the pose
         // clip window: "auto" registers the gub_profile box itself as one (canvas px, top-left corner, y from the top)
         int clip = 0;
         String cw = c.getString("clip-window", "auto");
@@ -247,7 +247,7 @@ public final class PreviewModule implements BridgeModule, Listener {
      * profile.tilt = degrees (0 = off, negative = the other way), profile.tilt-axis = extra turn of the tilt axis.
      */
     private void tilt(PlayerDisplayHandle handle, ConfigurationSection c, float yaw) {
-        double deg = c.getDouble("tilt", 0);
+        double deg = c.getDouble("tilt", 1);
         if (deg == 0) return;
         try {
             // the model is spawned facing straight out of the screen (yaw 0), so its own axes are the screen's:
