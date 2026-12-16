@@ -1,0 +1,53 @@
+[CENTER][SIZE=6][B]GameUI Bridge[/B][/SIZE]
+[SIZE=4]Make every plugin fully playable inside GameUI screens - no vanilla chest menus, no chat-only steps.[/SIZE][/CENTER]
+
+[B][COLOR=#ff6600]Not an official GameUI plugin.[/COLOR][/B] GameUI Bridge is an independent add-on by tinysx that lets GameUI screens use other plugins' functions. All credit for the screens, cursor and rendering goes to the [URL='https://builtbybit.com/resources/gameui-zero-delay-cursor-guis-and-hud.120765/']GameUI[/URL] team. Please report GameUI Bridge issues here, not to them.
+
+[SIZE=5][B]What it does[/B][/SIZE]
+GameUI draws great screens, but it can only show what plugins expose through PlaceholderAPI and only click what they allow through commands. Many plugins keep their best parts inside their own chest menus. GameUI Bridge adds:
+[LIST]
+[*][B]Placeholders[/B] for everything a screen needs: tier and quest states, ownership, prices, stock...
+[*][B]Player actions[/B] ([I]/gub ...[/I]) that do the real thing through each plugin's own API: claim, unlock, deliver, dye, buy, sell, summon.
+[*][B]No console commands needed[/B]: every action runs as the player, with the plugin's own permission and rule checks.
+[*][B]Player preview[/B]: the player's 3D model wearing their cosmetics, and a waist-up profile picture.
+[*][B]Modular[/B]: a module only loads when its plugin is installed. Only PlaceholderAPI is required.
+[/LIST]
+
+[SIZE=5][B]Supported plugins[/B][/SIZE]
+[LIST]
+[*][URL='https://www.spigotmc.org/resources/63076/']BattlePass[/URL] - claim / claim all / unlock premium, tier and quest states
+[*][URL='https://www.spigotmc.org/resources/4216/']Jobs Reborn[/URL] - quest list with progress
+[*][URL='https://www.spigotmc.org/resources/odailyquests-daily-quests-plugin-1-16-1-21.100990/']O'DailyQuests[/URL] - hand in GET quests
+[*][URL='https://www.spigotmc.org/resources/69927/']EconomyShopGUI[/URL] - buy / sell with ESGUI's own rules
+[*][URL='https://www.spigotmc.org/resources/105324/']CosmeticsCore[/URL], [URL='https://www.spigotmc.org/resources/hmccosmetics.100107/']HMCCosmetics[/URL], [URL='https://mythiccraft.io/index.php?resources/mythiccosmetics.818/']MythicCosmetics[/URL] - owned, worn, dye, preview
+[*][URL='https://www.spigotmc.org/resources/97628/']MCPets[/URL] - summon / dismiss as the player
+[*][URL='https://www.spigotmc.org/resources/81780/']DailyRewards[/URL] - ready / premium states
+[/LIST]
+
+[SIZE=5][B]Requirements[/B][/SIZE]
+[LIST]
+[*]Paper 1.21.4+ or 26.x, Java 21
+[*][URL='https://builtbybit.com/resources/gameui-zero-delay-cursor-guis-and-hud.120765/']GameUI[/URL] 0.0.35.1+
+[*][URL='https://www.spigotmc.org/resources/placeholderapi.6245/']PlaceholderAPI[/URL]
+[/LIST]
+
+[SIZE=5][B]Installation[/B][/SIZE]
+[LIST=1]
+[*]Drop GameUIBridge-1.0.0.jar into plugins/ with PlaceholderAPI and GameUI.
+[*]Start the server once. plugins/GameUIBridge/config.yml is created with every module on.
+[*]Use the %gub_...% placeholders and /gub commands in your GameUI screens.
+[*]/gub reload after editing the config, /gub status to see the active modules.
+[/LIST]
+
+[SIZE=5][B]Example[/B][/SIZE]
+[CODE=yaml]- type: IMAGE
+  id: tier5
+  sprite: tier_claimable.png
+  visible: "{= %gub_bp_state_free_5% == 'claimable' }"
+  actions:
+    - { type: RUN_COMMAND, target: 'gub bp claim free 5' }[/CODE]
+
+[SIZE=5][B]Documentation[/B][/SIZE]
+Every command, placeholder and a ready-to-copy screen example per plugin: see the wiki on GitHub (TiNYsx/GameUIBridge).
+
+[CENTER][B]tinysx[/B][/CENTER]

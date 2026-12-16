@@ -31,10 +31,15 @@ import java.util.*;
  *   <li>{@code /gub preview turn} - turn the model around</li>
  * </ul>
  * Worn cosmetics come from CosmeticsCore, HMCCosmetics or MythicCosmetics, whichever is installed.
+ * <p>An element with the id {@code gub_profile} shows a profile picture instead: the player of
+ * {@code profile.player} (default {@code %player_name@target%}, i.e. the player a profile screen is about),
+ * standing still and facing the camera, cut off at the screen's scroll window {@code profile.clip-window}.
  */
 public final class PreviewModule implements BridgeModule, Listener {
 
     public static final String MARKER = "gub_preview";
+    /** profile picture: the (target) player from the waist up, facing the camera, cut at a scroll window */
+    public static final String MARKER_PROFILE = "gub_profile";
 
     private record Shown(String screen, PlayerDisplayHandle handle, float[] yaw) {}
 
@@ -109,13 +114,16 @@ public final class PreviewModule implements BridgeModule, Listener {
         clear(p);
         if (e.getCustomGui() == null) return;
         ScreenElementPart box = null;
+        boolean profile = false;
         for (ScreenElementPart part : e.getCustomGui().getElements()) {
             if (MARKER.equals(part.getId())) { box = part; break; }
+            if (MARKER_PROFILE.equals(part.getId())) { box = part; profile = true; break; }
         }
         if (box == null) return;
         ScreenElementPart b = box;
+        boolean prof = profile;
         // the screen is still being built: spawn on the next tick
-        Bukkit.getScheduler().runTask(plugin, () -> spawn(p, e.getScreenId(), b));
+        Bukkit.getScheduler().runTask(plugin, () -> { if (prof) spawnProfile(p, e.getScreenId(), b); else spawn(p, e.getScreenId(), b); });
     }
 
     @EventHandler
@@ -164,9 +172,64 @@ public final class PreviewModule implements BridgeModule, Listener {
         dress(p, s);
     }
 
+    /**
+     * Profile picture: a still model (no turning, head straight) whose upper half fills the box. The legs
+     * go below the box and are cut off by the scroll window the box sits in (profile.clip-window,
+     * GameUI numbers a screen's scroll windows from 1 in the order they are listed).
+     */
+    private void spawnProfile(Player p, String screen, ScreenElementPart box) {
+        if (!p.isOnline()) return;
+        var gui = GameUIApiProvider.find().orElse(null);
+        var api = gui == null ? null : gui.getPlayerDisplayApi();
+        if (api == null) return;
+        ConfigurationSection c = cfg().getConfigurationSection("profile");
+        if (c == null) c = cfg().createSection("profile");
+        com.destroystokyo.paper.profile.PlayerProfile prof = p.getPlayerProfile();
+        Player shownPlayer = p;
+        try {
+            String name = gui.getPlaceholderApi().expand(p, c.getString("player", "%player_name@target%"));
+            if (name != null && !name.isBlank() && !name.contains("%")) {
+                Player t = Bukkit.getPlayerExact(name.trim());
+                if (t != null) { prof = t.getPlayerProfile(); shownPlayer = t; }
+                else if (!name.trim().equalsIgnoreCase(p.getName())) prof = Bukkit.createProfile(name.trim());
+            }
+        } catch (Throwable ignored) {   // no target: the viewer
+        }
+        double camera = c.getDouble("camera-distance", cfg().getDouble("camera-distance", 912));
+        // turned towards the camera so the face looks straight out of the screen
+        float yaw = (float) (c.getDouble("yaw", 0) - Math.toDegrees(Math.atan((box.getX() - 960.0) / -camera)));
+        double h = box.getHeight() * c.getDouble("height", 1.5);            // model height / box height
+        double feet = box.getY() - box.getHeight() / 2.0 - box.getHeight() * c.getDouble("feet-below", 0.57);
+        PlayerPreviewRequest.PlayerPreviewRequestBuilder b = PlayerPreviewRequest.builder()
+                .profile(prof)
+                .screenX(box.getX() + c.getDouble("offset-x", 0))
+                .screenY(feet + c.getDouble("offset-y", 0))
+                .heightPx(h)
+                .yawDegrees(yaw);
+        int clip = c.getInt("clip-window", 1);
+        if (clip > 0) b.clipWindow(clip);
+        if (cfg().getBoolean("debug", false))
+            plugin.getLogger().info("profile " + screen + ": box x=" + box.getX() + " y=" + box.getY() + " h=" + box.getHeight()
+                    + " -> height " + h + " feet " + feet + " yaw " + yaw + " clip " + clip + " player " + prof.getName());
+        PlayerDisplayHandle handle;
+        try {
+            handle = api.spawnPreview(p, b.build());
+        } catch (Throwable t) {
+            plugin.getLogger().warning("Profile preview failed: " + t);
+            return;
+        }
+        if (handle == null) return;
+        Shown s = new Shown(screen, handle, new float[]{yaw});
+        shown.put(p.getUniqueId(), s);
+        if (c.getBoolean("cosmetics", true) && shownPlayer.isOnline()) dress(shownPlayer, s, p);
+    }
+
+    private void dress(Player p, Shown s) { dress(p, s, p); }
+
     /** Attach every worn cosmetic again. */
-    private void dress(Player p, Shown s) {
-        if (!p.isOnline() || shown.get(p.getUniqueId()) != s || !s.handle().alive()) return;
+    /** wearer = whose cosmetics, viewer = who sees the preview */
+    private void dress(Player p, Shown s, Player viewer) {
+        if (!p.isOnline() || shown.get(viewer.getUniqueId()) != s || !s.handle().alive()) return;
         s.handle().clearAttachments();
         int n = 0;
         for (Worn w : worn(p)) {

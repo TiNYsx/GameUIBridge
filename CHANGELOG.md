@@ -1,6 +1,16 @@
 # Changelog
 
-## 0.1.0 — not released
+## 1.0.0 — 2026-12-16
+First public release.
+- Profile picture: an element with id `gub_profile` shows a player (the screen's `@target`, else the viewer) from the
+  waist up, facing the camera with the head straight, cut at the screen's scroll window (`modules.preview.profile`).
+  Replaces GameUI's PLAYER element for profile cards: no tilted head, nothing to scroll.
+- Player preview: off-hand cosmetics can use a preview-only item model (`slots.hand.model`, `{arm}` = right / left) so
+  they are held like in game; `context` per slot; `/gub preview set` (admin) places a slot live.
+- Player preview: dye colours of CosmeticsCore / HMCCosmetics cosmetics are shown; `/gub preview` is not slowed down by
+  the action cooldown (the refresh after a dye was being dropped).
+
+## Development (0.1.0)
 - Player preview: the player's model with worn cosmetics on any screen element `gub_preview` (/gub preview refresh|turn)
 - Security review: every action checks the plugin's own permission (battlepass.use / block, odailyquests.progress,
   mcpets.use + pet permission, cosmeticscore / hmccosmetics dye); EconomyShopGUI now always checks section permissions

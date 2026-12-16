@@ -35,4 +35,34 @@ Give any element the id `gub_preview`. Its box decides where the model stands an
 | `debug` | false | Logs the box position when a preview spawns |
 | `slots.<head/back/hand/balloon>` | | `show`, `offset: [x, y, z]`, `scale`, `yaw` and an optional `model` and `context` for each kind of cosmetic. `context` picks which display of the item model is used: `HEAD` (default for head/back), `THIRD_PERSON_RIGHT_HAND` (default for hand), `FIXED`, `GROUND`, `GUI` or `NONE`. `model` (e.g. `mypack:held_{arm}/{namespace}/{path}`, where `{arm}` is `right` or `left`) shows the cosmetic with another item model on the preview only, for a pose made for it; the real item is not changed |
 
+## Profile picture (`gub_profile`)
+An element with id `gub_profile` shows a player from the waist up instead: standing still, head straight, turned to face
+the camera, with their worn cosmetics. Put the element inside a scroll window (`scrollables:` with `edge: CUT`) the size
+of the picture box: the legs go below the box and the window cuts them off. Make the window exactly as big as the element
+so there is nothing to scroll.
+
+```yaml
+scrollables:
+  - { id: pcard, position: { x: 468, y: 388 }, size: { width: 176, height: 164 }, step: 0, edge: CUT }
+elements:
+  - type: IMAGE
+    id: gub_profile
+    sprite: rect.png
+    alpha: 0
+    position: { x: 556, y: 610 }
+    size: { width: 176, height: 164 }
+    scrollRegion: pcard
+```
+
+Config (`modules.preview.profile`):
+| Key | Default | Meaning |
+|---|---|---|
+| `player` | `%player_name@target%` | Whose model; a GameUI placeholder. Empty or not resolved = the viewer |
+| `clip-window` | 1 | Which scroll window cuts the model. GameUI numbers a screen's `scrollables` from 1 in the order they are listed; 0 = no cut |
+| `height` | 1.5 | Model height as a share of the box height |
+| `feet-below` | 0.57 | How far below the box the feet stand (share of the box height) |
+| `yaw` | 0 | Extra turn after facing the camera |
+| `offset-x`, `offset-y` | 0 | Move the model |
+| `cosmetics` | true | Show the player's worn cosmetics |
+
 Needs GameUI 0.0.35.1 or newer.

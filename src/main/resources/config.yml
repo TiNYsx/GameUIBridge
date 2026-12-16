@@ -36,6 +36,17 @@ modules:
       back:    { show: true, offset: [0.0, 3.3, 0.0], scale: 0.625, yaw: 180 }
       hand:    { show: true, offset: [-0.375, 0.75, -0.125], scale: 1.0, yaw: 0 }
       balloon: { show: true, offset: [0.7, 1.4, 0.0], scale: 0.625, yaw: 0 }
+    # Profile picture: an element with id gub_profile shows a player from the waist up, standing still and
+    # facing the camera, cut off at the scroll window the element sits in.
+    profile:
+      player: '%player_name@target%'   # whose model (GameUI placeholder; falls back to the viewer)
+      clip-window: 1      # which scroll window cuts the model: GameUI numbers a screen's scrollables from 1 (0 = no cut)
+      height: 1.5         # model height, as a share of the gub_profile box height
+      feet-below: 0.57    # how far the feet go below the bottom of the box (share of its height)
+      yaw: 0              # extra turn (degrees) after facing the camera
+      offset-x: 0
+      offset-y: 0
+      cosmetics: true     # show the player's worn cosmetics
 
 # Minimum time between two /gub actions of the same player (ms): a double click or a macro can't run one twice.
 action-cooldown-ms: 250

@@ -8,7 +8,7 @@
 ![Java](https://img.shields.io/badge/Java-21-orange?style=flat-square)
 ![GameUI](https://img.shields.io/badge/GameUI-0.0.35.1-8A2BE2?style=flat-square)
 ![PlaceholderAPI](https://img.shields.io/badge/PlaceholderAPI-required-brightgreen?style=flat-square)
-![Version](https://img.shields.io/badge/version-0.1.0-brightgreen?style=flat-square)
+![Version](https://img.shields.io/badge/version-1.0.0-brightgreen?style=flat-square)
 
 </div>
 
@@ -115,6 +115,15 @@ Placeholders start with `%gub_<module>_…%`, commands with `/gub <module> …`.
 | DailyRewards | — (`/reward claim <type>` already works) | `%gub_dr_<daily\|weekly\|monthly>_<ready\|premium>%`, `%gub_dr_ready%` |
 | CosmeticsCore | `/gub cmc dye <id> <#RRGGBB>` | `%gub_cmc_<owned\|worn\|color>_<id>%` |
 | HMCCosmetics | `/gub hmcc dye <id> <#RRGGBB>` | `%gub_hmcc_<owned\|worn>_<id>%` |
+
+### Player preview & profile picture
+
+| Element id | What GameUI Bridge draws there |
+|---|---|
+| `gub_preview` | The player's own model wearing their cosmetics (CosmeticsCore, HMCCosmetics or MythicCosmetics). `/gub preview refresh` after wearing one, `/gub preview turn` to turn around. |
+| `gub_profile` | A profile picture: the player from the waist up, facing the camera, cut at the screen's scroll window. |
+
+See [wiki/Player-preview.md](wiki/Player-preview.md).
 
 📖 **Full documentation: [wiki/](wiki/Home.md)** (every command, placeholder and a ready-to-copy screen example per plugin).
 
