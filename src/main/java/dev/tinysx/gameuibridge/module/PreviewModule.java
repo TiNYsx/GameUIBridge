@@ -304,9 +304,8 @@ public final class PreviewModule implements BridgeModule, Listener {
         if (id != null) return id;
         var gui = GameUIApiProvider.find().orElse(null);
         if (gui == null || gui.getDisplayPinApi() == null) return 0;
-        // GameUI's clip window: left x, BOTTOM y counted up (like element positions), width, height (measured in game:
-        // a top-left / y-down rectangle came out one box lower)
-        int n = gui.getDisplayPinApi().registerClipWindow(x - w / 2.0, y - h / 2.0, w, h);
+        // GameUI's clip window: CENTRE x, centre y counted up (same as element positions), width, height (measured in game)
+        int n = gui.getDisplayPinApi().registerClipWindow(x, y, w, h);
         clipWindows.put(key, n);
         return n;
     }
