@@ -45,6 +45,8 @@ public final class PreviewModule implements BridgeModule, Listener {
 
     private GameUIBridge plugin;
     private final Map<UUID, Shown> shown = new HashMap<>();
+    /** clip windows registered for gub_profile boxes, by "x,y,w,h" (GameUI bakes them into its resource pack) */
+    private final Map<String, Integer> clipWindows = new HashMap<>();
 
     @Override public String id() { return "preview"; }
     @Override public String configKey() { return "preview"; }
@@ -54,6 +56,7 @@ public final class PreviewModule implements BridgeModule, Listener {
     public void enable(GameUIBridge plugin) {
         this.plugin = plugin;
         Bukkit.getPluginManager().registerEvents(this, plugin);
+        registerProfileClips();
     }
 
     @Override
@@ -212,9 +215,7 @@ public final class PreviewModule implements BridgeModule, Listener {
         String cw = c.getString("clip-window", "auto");
         if ("auto".equalsIgnoreCase(cw.trim())) {
             try {
-                var pins = gui.getDisplayPinApi();
-                if (pins != null) clip = pins.registerClipWindow(box.getX() - box.getWidth() / 2.0,
-                        1080.0 - (box.getY() + box.getHeight() / 2.0), box.getWidth(), box.getHeight());
+                clip = clipFor(box.getX(), box.getY(), box.getWidth(), box.getHeight());
             } catch (Throwable t) {
                 plugin.getLogger().warning("Profile clip window failed: " + t);
             }
@@ -239,6 +240,45 @@ public final class PreviewModule implements BridgeModule, Listener {
     }
 
     private void dress(Player p, Shown s) { dress(p, s, p); }
+
+    /**
+     * GameUI puts clip windows into its resource pack, so they must exist before the pack is built: register one for
+     * every gub_profile element in GameUI's screen files now (plugins/GameUI/screen/*.yml).
+     */
+    private void registerProfileClips() {
+        try {
+            var gui = GameUIApiProvider.find().orElse(null);
+            if (gui == null || gui.getDisplayPinApi() == null) return;
+            java.io.File dir = new java.io.File(plugin.getDataFolder().getParentFile(), "GameUI/screen");
+            java.io.File[] files = dir.listFiles((d, n) -> n.endsWith(".yml"));
+            if (files == null) return;
+            for (java.io.File f : files) {
+                var y = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(f);
+                for (Map<?, ?> el : y.getMapList("elements")) {
+                    if (!MARKER_PROFILE.equals(String.valueOf(el.get("id")))) continue;
+                    Map<?, ?> pos = (Map<?, ?>) el.get("position"), size = (Map<?, ?>) el.get("size");
+                    if (pos == null || size == null) continue;
+                    clipFor(((Number) pos.get("x")).doubleValue(), ((Number) pos.get("y")).doubleValue(),
+                            ((Number) size.get("width")).doubleValue(), ((Number) size.get("height")).doubleValue());
+                }
+            }
+            if (!clipWindows.isEmpty()) plugin.getLogger().info("Profile clip windows: " + clipWindows.size());
+        } catch (Throwable t) {
+            plugin.getLogger().warning("Could not register the profile clip windows: " + t);
+        }
+    }
+
+    /** the clip window of a box (centre x, centre y counted up, size), registered once */
+    private int clipFor(double x, double y, double w, double h) {
+        String key = Math.round(x) + "," + Math.round(y) + "," + Math.round(w) + "," + Math.round(h);
+        Integer id = clipWindows.get(key);
+        if (id != null) return id;
+        var gui = GameUIApiProvider.find().orElse(null);
+        if (gui == null || gui.getDisplayPinApi() == null) return 0;
+        int n = gui.getDisplayPinApi().registerClipWindow(x - w / 2.0, 1080.0 - (y + h / 2.0), w, h);
+        clipWindows.put(key, n);
+        return n;
+    }
 
     /** Attach every worn cosmetic again. */
     /** wearer = whose cosmetics, viewer = who sees the preview */
