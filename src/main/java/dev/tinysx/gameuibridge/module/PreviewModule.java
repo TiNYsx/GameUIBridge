@@ -254,10 +254,17 @@ public final class PreviewModule implements BridgeModule, Listener {
             double a = Math.toRadians(yaw + c.getDouble("tilt-axis", 0));
             org.joml.Vector3f axis = new org.joml.Vector3f((float) Math.cos(a), 0f, (float) Math.sin(a)).normalize();
             org.joml.Quaternionf q = new org.joml.Quaternionf().rotateAxis((float) Math.toRadians(deg), axis);
+            // turn round the middle of what the box shows (like a camera orbiting the chest), not round the feet:
+            // the model is 2 units tall (32 skin px), its feet feet-below box heights under the box
+            double pivotY = c.isSet("tilt-pivot-y") ? c.getDouble("tilt-pivot-y")
+                    : 2.0 * (c.getDouble("feet-below", 0.57) + 0.5) / c.getDouble("height", 1.5);
+            Vector3f centre = new Vector3f(0f, (float) pivotY, 0f);
             Map<PlayerPart, dev.hexacore.gameui.api.model.playerdisplay.PartPose> pose = new EnumMap<>(PlayerPart.class);
             for (PlayerPart part : PlayerPart.values()) {
                 Vector3f pivot = new Vector3f(part.pivot());
-                Vector3f off = c.getBoolean("tilt-offsets", true) ? q.transform(new Vector3f(pivot)).sub(pivot) : new Vector3f();
+                // where the tilt round `centre` takes this part's pivot, minus where it was
+                Vector3f off = c.getBoolean("tilt-offsets", true)
+                        ? q.transform(new Vector3f(pivot).sub(centre)).add(centre).sub(pivot) : new Vector3f();
                 off.mul((float) c.getDouble("tilt-offset-scale", 1.0));
                 pose.put(part, new dev.hexacore.gameui.api.model.playerdisplay.PartPose(new org.joml.Quaternionf(q), off));
             }
