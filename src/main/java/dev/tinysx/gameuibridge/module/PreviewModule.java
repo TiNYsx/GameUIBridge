@@ -247,7 +247,7 @@ public final class PreviewModule implements BridgeModule, Listener {
      * profile.tilt = degrees (0 = off, negative = the other way), profile.tilt-axis = extra turn of the tilt axis.
      */
     private void tilt(PlayerDisplayHandle handle, ConfigurationSection c, float yaw) {
-        double deg = c.getDouble("tilt", 25);
+        double deg = c.getDouble("tilt", 0);
         if (deg == 0) return;
         try {
             // the axis that runs left-right across the screen, seen from the model (which is turned by yaw)
@@ -257,11 +257,12 @@ public final class PreviewModule implements BridgeModule, Listener {
             Map<PlayerPart, dev.hexacore.gameui.api.model.playerdisplay.PartPose> pose = new EnumMap<>(PlayerPart.class);
             for (PlayerPart part : PlayerPart.values()) {
                 Vector3f pivot = new Vector3f(part.pivot());
-                Vector3f moved = q.transform(new Vector3f(pivot));
-                pose.put(part, new dev.hexacore.gameui.api.model.playerdisplay.PartPose(new org.joml.Quaternionf(q), moved.sub(pivot)));
+                Vector3f off = c.getBoolean("tilt-offsets", true) ? q.transform(new Vector3f(pivot)).sub(pivot) : new Vector3f();
+                off.mul((float) c.getDouble("tilt-offset-scale", 1.0));
+                pose.put(part, new dev.hexacore.gameui.api.model.playerdisplay.PartPose(new org.joml.Quaternionf(q), off));
             }
             handle.pose(pose, 0);
-            if (cfg().getBoolean("debug", false)) plugin.getLogger().info("profile tilt " + deg + " axis " + axis);
+            if (cfg().getBoolean("debug", false)) plugin.getLogger().info("profile tilt " + deg + " axis " + axis + " pose " + pose);
         } catch (Throwable t) {
             plugin.getLogger().warning("Profile tilt failed: " + t);
         }
@@ -303,7 +304,9 @@ public final class PreviewModule implements BridgeModule, Listener {
         if (id != null) return id;
         var gui = GameUIApiProvider.find().orElse(null);
         if (gui == null || gui.getDisplayPinApi() == null) return 0;
-        int n = gui.getDisplayPinApi().registerClipWindow(x - w / 2.0, 1080.0 - (y + h / 2.0), w, h);
+        // GameUI's clip window: left x, BOTTOM y counted up (like element positions), width, height (measured in game:
+        // a top-left / y-down rectangle came out one box lower)
+        int n = gui.getDisplayPinApi().registerClipWindow(x - w / 2.0, y - h / 2.0, w, h);
         clipWindows.put(key, n);
         return n;
     }
