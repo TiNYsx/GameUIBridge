@@ -2,6 +2,12 @@
 
 ## 1.0.0 — 2026-12-16
 First public release.
+- Player info placeholders `%gub_p_money%`, `%gub_p_money_short%`, `%gub_p_joined%`, `%gub_p_playtime%`,
+  `%gub_p_count_<MATERIAL>%` (no PlaceholderAPI expansions needed).
+- CosmeticsCore: its own resource pack (`plugins/CosmeticsCore/default_assets.zip`) is copied into GameUI's
+  `contents/pack_overlay` at startup, so cosmetic models reach players with GameUI's pack (`sync-pack`, default on).
+- `plugins/GameUIBridge/preview-settings.yml` (shipped by screen packs) is read by itself and wins over config.yml;
+  `/gub preview set` saves to it too.
 - Profile picture: an element with id `gub_profile` shows a player (the screen's `@target`, else the viewer) from the
   waist up, facing the camera with the head straight, cut at the screen's scroll window (`modules.preview.profile`).
   Replaces GameUI's PLAYER element for profile cards: no tilted head, nothing to scroll.

@@ -25,7 +25,45 @@ public final class CosmeticsCoreModule implements BridgeModule {
 
     private dev.tinysx.gameuibridge.GameUIBridge plugin;
 
-    @Override public void enable(dev.tinysx.gameuibridge.GameUIBridge plugin) { this.plugin = plugin; }
+    @Override public void enable(dev.tinysx.gameuibridge.GameUIBridge plugin) {
+        this.plugin = plugin;
+        if (plugin.getConfig().getBoolean("modules.cosmeticscore.sync-pack", true)) syncPack();
+    }
+
+    /**
+     * Copies the server's own CosmeticsCore resource pack (plugins/CosmeticsCore/default_assets.zip, made by
+     * CosmeticsCore itself) into GameUI's pack_overlay, so the cosmetic models reach players inside GameUI's pack
+     * (and through it into Nexo / ItemsAdder / Oraxen / CraftEngine). Nothing is shipped, only the server's own copy.
+     */
+    private void syncPack() {
+        java.io.File plugins = plugin.getDataFolder().getParentFile();
+        java.io.File zip = new java.io.File(plugins, "CosmeticsCore/default_assets.zip");
+        java.io.File gameUi = new java.io.File(plugins, "GameUI");
+        if (!zip.isFile() || !gameUi.isDirectory()) return;
+        java.nio.file.Path out = new java.io.File(gameUi, "contents/pack_overlay").toPath().normalize();
+        String prefix = "resourcepack/assets/";
+        int written = 0;
+        try (java.util.zip.ZipFile z = new java.util.zip.ZipFile(zip)) {
+            var en = z.entries();
+            while (en.hasMoreElements()) {
+                var e = en.nextElement();
+                if (e.isDirectory() || !e.getName().startsWith(prefix)) continue;
+                java.nio.file.Path dst = out.resolve(e.getName().substring("resourcepack/".length())).normalize();
+                if (!dst.startsWith(out)) continue;
+                byte[] data;
+                try (var in = z.getInputStream(e)) { data = in.readAllBytes(); }
+                if (java.nio.file.Files.isRegularFile(dst) && java.util.Arrays.equals(java.nio.file.Files.readAllBytes(dst), data)) continue;
+                java.nio.file.Files.createDirectories(dst.getParent());
+                java.nio.file.Files.write(dst, data);
+                written++;
+            }
+        } catch (java.io.IOException ex) {
+            plugin.getLogger().warning("CosmeticsCore pack sync failed: " + ex.getMessage());
+            return;
+        }
+        if (written > 0) plugin.getLogger().info("Copied " + written + " CosmeticsCore pack file(s) into GameUI/contents/pack_overlay"
+                + " (restart or /nexo reload pack so players get them).");
+    }
 
     @Override public String id() { return "cmc"; }
     @Override public String configKey() { return "cosmeticscore"; }

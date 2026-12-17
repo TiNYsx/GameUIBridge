@@ -13,7 +13,8 @@ modules:
   jobs: { enabled: true }
   odailyquests: { enabled: true }
   economyshopgui: { enabled: true }
-  cosmeticscore: { enabled: true }
+  # sync-pack: copy CosmeticsCore's own resource pack (plugins/CosmeticsCore/default_assets.zip) into GameUI's pack
+  cosmeticscore: { enabled: true, sync-pack: true }
   hmccosmetics: { enabled: true }
   mcpets: { enabled: true }
   dailyrewards: { enabled: true }

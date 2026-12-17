@@ -94,6 +94,14 @@ public final class PreviewModule implements BridgeModule, Listener {
                     plugin.getConfig().set(path + ".scale", Double.parseDouble(args[5]));
                     if (args.length > 6) plugin.getConfig().set(path + ".yaw", Double.parseDouble(args[6]));
                     plugin.saveConfig();
+                    java.io.File pf = new java.io.File(plugin.getDataFolder(), dev.tinysx.gameuibridge.GameUIBridge.PACK_SETTINGS);
+                    if (pf.isFile()) {   // a pack's preview-settings.yml wins over config.yml, so save the change there too
+                        var pack = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(pf);
+                        for (String k : List.of(".offset", ".scale", ".yaw")) {
+                            if (plugin.getConfig().contains(path + k)) pack.set(path + k, plugin.getConfig().get(path + k));
+                        }
+                        try { pack.save(pf); } catch (java.io.IOException ignored) {}
+                    }
                     if (s != null) dress(player, s);
                     player.sendMessage("preview " + args[1] + " -> offset " + args[2] + " " + args[3] + " " + args[4] + ", scale " + args[5]
                             + (args.length > 6 ? ", yaw " + args[6] : ""));

@@ -15,6 +15,7 @@ public final class GameUIBridge extends JavaPlugin {
     @Override
     public void onEnable() {
         saveDefaultConfig();
+        applyPackSettings();
         // A module is only created when its plugin is installed: its class refers to that plugin's API,
         // which would not load on a server without it.
         List<BridgeModule> found = new ArrayList<>();
@@ -28,6 +29,7 @@ public final class GameUIBridge extends JavaPlugin {
         add(found, "DailyRewards", DailyRewardsModule::new);
         add(found, "GameUI", PreviewModule::new);
         add(found, null, PermissionModule::new);
+        add(found, null, PlayerInfoModule::new);
         modules = new ModuleManager(this, found);
         modules.enableAll();
         new BridgeExpansion(this, modules).register();
@@ -51,8 +53,25 @@ public final class GameUIBridge extends JavaPlugin {
         }
     }
 
+    /** preview-settings.yml, shipped by a screen pack next to config.yml: its values replace config.yml's (in memory only). */
+    public static final String PACK_SETTINGS = "preview-settings.yml";
+
+    private void applyPackSettings() {
+        java.io.File f = new java.io.File(getDataFolder(), PACK_SETTINGS);
+        if (!f.isFile()) return;
+        var pack = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(f);
+        int n = 0;
+        for (String key : pack.getKeys(true)) {
+            if (pack.isConfigurationSection(key)) continue;
+            getConfig().set(key, pack.get(key));
+            n++;
+        }
+        getLogger().info("Using " + PACK_SETTINGS + " (" + n + " values).");
+    }
+
     public void reload() {
         reloadConfig();
+        applyPackSettings();
         modules.disableAll();
         modules.enableAll();
     }
