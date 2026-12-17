@@ -21,6 +21,7 @@ import static dev.tinysx.gameuibridge.util.Text.*;
  *   <li>{@code %gub_jobs_quest_<job>_<n>_desc_<line>%} - a line of the quest's RewardDesc (1 = first)</li>
  *   <li>{@code %gub_jobs_quest_<job>_<n>_objectives%}, {@code %gub_jobs_quest_<job>_<n>_obj_<k>_<text|progress|goal>%}
  *       - each objective, e.g. text "BREW GLOWSTONE DUST", progress 1, goal 2</li>
+ *   <li>{@code %gub_jobs_points%} - the player's Jobs points, e.g. 0, 12.5, 1,250 (Jobs' own placeholder shows 00.0)</li>
  * </ul>
  * The job name is matched without caring about upper/lower case. Spaces in job names: use "-" in the placeholder.
  */
@@ -33,6 +34,11 @@ public final class JobsModule implements BridgeModule {
     @Override
     public String placeholder(OfflinePlayer player, String params) {
         if (player == null || !player.isOnline()) return "";
+        if (params.equalsIgnoreCase("points")) {
+            JobsPlayer p = Jobs.getPlayerManager().getJobsPlayer(player.getUniqueId());
+            double v = p == null || p.getPointsData() == null ? 0 : p.getPointsData().getCurrentPoints();
+            return new java.text.DecimalFormat("#,##0.#", java.text.DecimalFormatSymbols.getInstance(Locale.ROOT)).format(v);
+        }
         String[] a = params.split("_");
         if (a.length < 2) return null;
         Job job = job(a[1]);

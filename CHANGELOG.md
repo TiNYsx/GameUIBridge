@@ -4,6 +4,7 @@
 First public release.
 - Player info placeholders `%gub_p_money%`, `%gub_p_money_short%`, `%gub_p_joined%`, `%gub_p_playtime%`,
   `%gub_p_count_<MATERIAL>%` (no PlaceholderAPI expansions needed).
+- Jobs: `%gub_jobs_points%` - the player's Jobs points as a plain number (Jobs' own placeholder shows 00.0).
 - CosmeticsCore: its own resource pack (`plugins/CosmeticsCore/default_assets.zip`) is copied into GameUI's
   `contents/pack_overlay` at startup, so cosmetic models reach players with GameUI's pack (`sync-pack`, default on).
 - `plugins/GameUIBridge/preview-settings.yml` (shipped by screen packs) is read by itself and wins over config.yml;
