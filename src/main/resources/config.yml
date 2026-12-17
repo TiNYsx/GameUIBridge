@@ -43,9 +43,9 @@ modules:
       player: '%player_name@target%'   # whose model (GameUI placeholder; falls back to the viewer)
       clip-window: auto   # what cuts the model off: auto = the gub_profile box itself; a number = a clip window id; 0 = no cut
       height: 1.5         # model height, as a share of the gub_profile box height
-      feet-below: 0.57    # how far the feet go below the bottom of the box (share of its height)
+      feet-below: 0.65    # how far the feet go below the bottom of the box (share of its height)
       yaw: 45             # turn (degrees) after facing the camera: 0 = straight at the viewer
-      tilt: 1             # tilt towards the camera (degrees); 0 = off
+      tilt: 0             # tilt towards the camera (degrees); 0 = off (the 3/4 view)
       tilt-axis: 0        # turns the tilt axis (degrees) if the tilt leans sideways instead of towards the camera
       tilt-offsets: true  # keep the parts joined while tilting (false if the parts fly apart)
       pose-yaw-sign: -1   # direction of the turn when tilting (1 = the other way)

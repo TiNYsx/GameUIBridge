@@ -2,6 +2,8 @@
 
 ## 1.0.0 — 2026-12-16
 First public release.
+- bStats metrics (plugin id 36116): server count, active modules, GameUI version. Owners can opt out in plugins/bStats/config.yml.
+- Profile picture default is the 3/4 view facing the viewer (tilt 0, feet-below 0.65).
 - Player info placeholders `%gub_p_money%`, `%gub_p_money_short%`, `%gub_p_joined%`, `%gub_p_playtime%`,
   `%gub_p_count_<MATERIAL>%` (no PlaceholderAPI expansions needed).
 - Jobs: `%gub_jobs_points%` - the player's Jobs points as a plain number (Jobs' own placeholder shows 00.0).

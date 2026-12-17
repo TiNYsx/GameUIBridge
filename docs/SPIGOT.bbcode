@@ -1,53 +1,66 @@
-[CENTER][SIZE=6][B]GameUI Bridge[/B][/SIZE]
-[SIZE=4]Make every plugin fully playable inside GameUI screens - no vanilla chest menus, no chat-only steps.[/SIZE][/CENTER]
+[CENTER][IMG]https://raw.githubusercontent.com/TiNYsx/GameUIBridge/main/docs/spigot/v2/banner.png[/IMG][/CENTER]
 
-[B][COLOR=#ff6600]Not an official GameUI plugin.[/COLOR][/B] GameUI Bridge is an independent add-on by tinysx that lets GameUI screens use other plugins' functions. All credit for the screens, cursor and rendering goes to the [URL='https://builtbybit.com/resources/gameui-zero-delay-cursor-guis-and-hud.120765/']GameUI[/URL] team. Please report GameUI Bridge issues here, not to them.
+[B]GameUI Bridge[/B] is a free add-on that lets your GameUI screens use supported plugins' functions. Claim battle pass rewards, hand in quests, buy and sell items, dye cosmetics and summon pets from your own screens!
 
-[SIZE=5][B]What it does[/B][/SIZE]
-GameUI draws great screens, but it can only show what plugins expose through PlaceholderAPI and only click what they allow through commands. Many plugins keep their best parts inside their own chest menus. GameUI Bridge adds:
+[B][COLOR=#9b482f]This is an independent add-on by TiNYsx, not an official GameUI release.[/COLOR][/B]
+I made this plugin so GameUI screens can do more with other plugins. It is not made or supported by the GameUI team. All credit for GameUI's screens, cursor and rendering goes to their developers.
+
+[B]Original GameUI:[/B] [URL='https://builtbybit.com/resources/gameui-zero-delay-cursor-guis-and-hud.120765/']GameUI | Zero-delay-cursor GUIs and HUD by HexaCoreDev[/URL]
+Please get GameUI from its official page and report GameUI Bridge issues to me.
+
+[CENTER][IMG]https://raw.githubusercontent.com/TiNYsx/GameUIBridge/main/docs/spigot/v2/information.png[/IMG][/CENTER]
+
+GameUI Bridge adds placeholders for the information your screens need, plus player commands for actions that supported plugins usually keep inside their own menus.
+
+This is a tool for screen makers. Use the bridge placeholders and commands in your own GameUI screens; installing the bridge does not automatically turn other plugins' menus into GameUI screens.
+
+[CENTER][IMG]https://raw.githubusercontent.com/TiNYsx/GameUIBridge/main/docs/spigot/v2/functions.png[/IMG][/CENTER]
+
 [LIST]
-[*][B]Placeholders[/B] for everything a screen needs: tier and quest states, ownership, prices, stock...
-[*][B]Player actions[/B] ([I]/gub ...[/I]) that do the real thing through each plugin's own API: claim, unlock, deliver, dye, buy, sell, summon.
-[*][B]No console commands needed[/B]: every action runs as the player, with the plugin's own permission and rule checks.
-[*][B]Player preview[/B]: the player's 3D model wearing their cosmetics, and a waist-up profile picture.
-[*][B]Modular[/B]: a module only loads when its plugin is installed. Only PlaceholderAPI is required.
+[*][B]Actions from your screens[/B] - claim rewards, deliver quest items, buy, sell, dye and summon with [I]/gub[/I] commands.
+[*][B]More placeholders[/B] - tier states, quest progress, cosmetic ownership, shop prices and stock, reward readiness and player information.
+[*][B]Player preview[/B] - show the player's model with their worn cosmetics, or a waist-up profile picture, using the bridge's screen element IDs.
+[*][B]Optional modules[/B] - enabled modules load when their plugin is installed. Turn off the ones you do not need in [I]config.yml[/I].
+[*][B]Built-in PlaceholderAPI expansion[/B] - the bridge registers its own [I]%gub_...%[/I] placeholders; no separate bridge expansion download is needed.
 [/LIST]
 
-[SIZE=5][B]Supported plugins[/B][/SIZE]
+[SIZE=5][B]Supported integrations[/B][/SIZE]
 [LIST]
-[*][URL='https://www.spigotmc.org/resources/63076/']BattlePass[/URL] - claim / claim all / unlock premium, tier and quest states
-[*][URL='https://www.spigotmc.org/resources/4216/']Jobs Reborn[/URL] - quest list with progress
-[*][URL='https://www.spigotmc.org/resources/odailyquests-daily-quests-plugin-1-16-1-21.100990/']O'DailyQuests[/URL] - hand in GET quests
-[*][URL='https://www.spigotmc.org/resources/69927/']EconomyShopGUI[/URL] - buy / sell with ESGUI's own rules
-[*][URL='https://www.spigotmc.org/resources/105324/']CosmeticsCore[/URL], [URL='https://www.spigotmc.org/resources/hmccosmetics.100107/']HMCCosmetics[/URL], [URL='https://mythiccraft.io/index.php?resources/mythiccosmetics.818/']MythicCosmetics[/URL] - owned, worn, dye, preview
-[*][URL='https://www.spigotmc.org/resources/97628/']MCPets[/URL] - summon / dismiss as the player
-[*][URL='https://www.spigotmc.org/resources/81780/']DailyRewards[/URL] - ready / premium states
+[*][URL='https://www.spigotmc.org/resources/63076/']BattlePass[/URL] - tier and quest states, claim rewards, claim all, optional premium-pass purchase.
+[*][URL='https://www.spigotmc.org/resources/4216/']Jobs Reborn[/URL] - job quests, objectives and progress.
+[*][URL='https://www.spigotmc.org/resources/odailyquests-daily-quests-plugin-1-16-1-21.100990/']O'DailyQuests[/URL] - quest states and delivery of GET quest items.
+[*][URL='https://www.spigotmc.org/resources/69927/']EconomyShopGUI[/URL] - prices, stock, buying and selling.
+[*][URL='https://www.spigotmc.org/resources/105324/']CosmeticsCore[/URL] and [URL='https://www.spigotmc.org/resources/hmccosmetics.100107/']HMCCosmetics[/URL] - ownership, worn state and dye actions.
+[*][URL='https://www.spigotmc.org/resources/97628/']MCPets[/URL] - ownership, active pet, summon and dismiss.
+[*][URL='https://www.spigotmc.org/resources/81780/']DailyRewards[/URL] - ready and premium states; use DailyRewards' own claim command.
+[*][B]Cosmetic previews[/B] - worn cosmetics from CosmeticsCore, HMCCosmetics or [URL='https://mythiccraft.io/index.php?resources/mythiccosmetics.818/']MythicCosmetics[/URL].
 [/LIST]
 
-[SIZE=5][B]Requirements[/B][/SIZE]
-[LIST]
-[*]Paper 1.21.4+ or 26.x, Java 21
-[*][URL='https://builtbybit.com/resources/gameui-zero-delay-cursor-guis-and-hud.120765/']GameUI[/URL] 0.0.35.1+
-[*][URL='https://www.spigotmc.org/resources/placeholderapi.6245/']PlaceholderAPI[/URL]
-[/LIST]
+Each integration adds the functions listed above. See the [URL='https://github.com/TiNYsx/GameUIBridge/tree/main/wiki']wiki[/URL] for commands, placeholders, tested plugin versions and screen examples.
 
-[SIZE=5][B]Installation[/B][/SIZE]
+[CENTER][IMG]https://raw.githubusercontent.com/TiNYsx/GameUIBridge/main/docs/spigot/v2/installation.png[/IMG][/CENTER]
+
+[B]Requires:[/B] Paper 1.21.11+, Java 21+, [URL='https://builtbybit.com/resources/gameui-zero-delay-cursor-guis-and-hud.120765/']GameUI[/URL] and [URL='https://www.spigotmc.org/resources/placeholderapi.6245/']PlaceholderAPI[/URL]. Install the supported plugins you want to use separately.
+[B]Reference setup:[/B] Paper 26.3 with GameUI 0.0.35.1. Vault and/or PlayerPoints are optional for the premium-pass purchase currencies.
+
 [LIST=1]
-[*]Drop GameUIBridge-1.0.0.jar into plugins/ with PlaceholderAPI and GameUI.
-[*]Start the server once. plugins/GameUIBridge/config.yml is created with every module on.
-[*]Use the %gub_...% placeholders and /gub commands in your GameUI screens.
-[*]/gub reload after editing the config, /gub status to see the active modules.
+[*]Place [I]GameUIBridge-1.0.0.jar[/I] in your server's [I]plugins/[/I] folder with the required plugins.
+[*]Restart the server to create [I]plugins/GameUIBridge/config.yml[/I].
+[*]Run [I]/gub status[/I] as an admin to see which modules are active.
+[*]Add the [I]%gub_...%[/I] placeholders and [I]/gub[/I] actions to your GameUI screens. Follow the wiki's extra steps when setting up player previews.
 [/LIST]
 
-[SIZE=5][B]Example[/B][/SIZE]
-[CODE=yaml]- type: IMAGE
-  id: tier5
-  sprite: tier_claimable.png
-  visible: "{= %gub_bp_state_free_5% == 'claimable' }"
-  actions:
-    - { type: RUN_COMMAND, target: 'gub bp claim free 5' }[/CODE]
+[B]Commands[/B]
+[LIST]
+[*][I]/gub status[/I] - shows active modules to admins; other players see the bridge version.
+[*][I]/gub reload[/I] - reloads the bridge configuration.
+[/LIST]
+Both admin functions use [I]gameuibridge.admin[/I]. Players use bridge actions with [I]gameuibridge.use[/I], which is enabled by default.
 
-[SIZE=5][B]Documentation[/B][/SIZE]
-Every command, placeholder and a ready-to-copy screen example per plugin: see the wiki on GitHub (TiNYsx/GameUIBridge).
+[CENTER][IMG]https://raw.githubusercontent.com/TiNYsx/GameUIBridge/main/docs/spigot/v2/end.png[/IMG][/CENTER]
 
-[CENTER][B]tinysx[/B][/CENTER]
+If you encounter a bridge issue, please report it on [URL='https://github.com/TiNYsx/GameUIBridge/issues']GitHub[/URL]. Suggestions are welcome on [URL='https://discord.gg/JMdjgnzG8W']Discord[/URL] too. Thank you for trying my add-on!
+
+with love from TiNY <3
+
+[URL='https://github.com/TiNYsx/GameUIBridge/tree/main/wiki']Documentation[/URL] | [URL='https://github.com/TiNYsx/GameUIBridge']Source code[/URL] | [URL='https://discord.gg/JMdjgnzG8W']Discord support[/URL] | [URL='https://builtbybit.com/resources/gameui-zero-delay-cursor-guis-and-hud.120765/']Original GameUI[/URL]

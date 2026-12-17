@@ -1,0 +1,6 @@
+Current design: Clicking mouse with plus
+Method: Edit the existing native pixel-art geometry in render.py; no image generation call for this revision.
+
+Draw a physical computer mouse with a pressed left button and three short click marks above and to its left. Place a separate plus sign to the right of the mouse. Use stepped pixel contours, square pixels, hard edges and a one-pixel downward shadow. Keep the existing warm four-color palette: background #E8CBB3, ink #5A2418, shadow #B0705A, highlight #FCF1E6.
+
+Use the same symbol in icon_96.png, icon_512.png and banner.png. The banner is 1000 x 170 with the symbol centered above the existing GameUI Bridge lettering at its original five-times pixel scale. Include no credit line, subtitle, bridge or other ornament in the banner.

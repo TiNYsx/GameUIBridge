@@ -211,13 +211,13 @@ public final class PreviewModule implements BridgeModule, Listener {
         // (the preview model turns the other way round from the cosmetics preview's box maths: measured in game)
         float yaw = (float) (c.getDouble("yaw", 45) + Math.toDegrees(Math.atan((box.getX() - 960.0) / -camera)));
         double h = box.getHeight() * c.getDouble("height", 1.5);            // model height / box height
-        double feet = box.getY() - box.getHeight() / 2.0 - box.getHeight() * c.getDouble("feet-below", 0.57);
+        double feet = box.getY() - box.getHeight() / 2.0 - box.getHeight() * c.getDouble("feet-below", 0.65);
         PlayerPreviewRequest.PlayerPreviewRequestBuilder b = PlayerPreviewRequest.builder()
                 .profile(prof)
                 .screenX(box.getX() + c.getDouble("offset-x", 0))
                 .screenY(feet + c.getDouble("offset-y", 0))
                 .heightPx(h)
-                .yawDegrees(c.getDouble("tilt", 1) != 0 ? 0f : yaw);   // tilting: the whole turn goes into the pose
+                .yawDegrees(c.getDouble("tilt", 0) != 0 ? 0f : yaw);   // tilting: the whole turn goes into the pose
         // clip window: "auto" registers the gub_profile box itself as one (canvas px, top-left corner, y from the top)
         int clip = 0;
         String cw = c.getString("clip-window", "auto");
@@ -255,7 +255,7 @@ public final class PreviewModule implements BridgeModule, Listener {
      * profile.tilt = degrees (0 = off, negative = the other way), profile.tilt-axis = extra turn of the tilt axis.
      */
     private void tilt(PlayerDisplayHandle handle, ConfigurationSection c, float yaw) {
-        double deg = c.getDouble("tilt", 1);
+        double deg = c.getDouble("tilt", 0);
         if (deg == 0) return;
         try {
             // the model is spawned facing straight out of the screen (yaw 0), so its own axes are the screen's:
@@ -274,7 +274,7 @@ public final class PreviewModule implements BridgeModule, Listener {
             // turn round the middle of what the box shows (like a camera orbiting the chest), not round the feet:
             // the model is 2 units tall (32 skin px), its feet feet-below box heights under the box
             double pivotY = c.isSet("tilt-pivot-y") ? c.getDouble("tilt-pivot-y")
-                    : 2.0 * (c.getDouble("feet-below", 0.57) + 0.5) / c.getDouble("height", 1.5);
+                    : 2.0 * (c.getDouble("feet-below", 0.65) + 0.5) / c.getDouble("height", 1.5);
             Vector3f centre = new Vector3f(0f, (float) pivotY, 0f);
             Map<PlayerPart, dev.hexacore.gameui.api.model.playerdisplay.PartPose> pose = new EnumMap<>(PlayerPart.class);
             for (PlayerPart part : PlayerPart.values()) {

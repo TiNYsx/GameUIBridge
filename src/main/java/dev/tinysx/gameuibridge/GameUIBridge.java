@@ -1,6 +1,9 @@
 package dev.tinysx.gameuibridge;
 
 import dev.tinysx.gameuibridge.module.*;
+import org.bstats.bukkit.Metrics;
+import org.bstats.charts.AdvancedPie;
+import org.bstats.charts.SimplePie;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.ArrayList;
@@ -37,6 +40,25 @@ public final class GameUIBridge extends JavaPlugin {
         getCommand("gameuibridge").setExecutor(cmd);
         getCommand("gameuibridge").setTabCompleter(cmd);
         getLogger().info("Active modules: " + modules.activeIds());
+        startMetrics();
+    }
+
+    /** bStats (https://bstats.org/plugin/bukkit/GameUIBridge/36116); server owners can turn it off in plugins/bStats/config.yml. */
+    private void startMetrics() {
+        try {
+            Metrics metrics = new Metrics(this, 36116);
+            metrics.addCustomChart(new AdvancedPie("active_modules", () -> {
+                java.util.Map<String, Integer> m = new java.util.HashMap<>();
+                for (String id : modules.activeIds()) m.put(id, 1);
+                return m;
+            }));
+            metrics.addCustomChart(new SimplePie("gameui_version", () -> {
+                var gui = getServer().getPluginManager().getPlugin("GameUI");
+                return gui == null ? "none" : gui.getPluginMeta().getVersion();
+            }));
+        } catch (Throwable t) {
+            getLogger().fine("bStats not started: " + t);
+        }
     }
 
     @Override
