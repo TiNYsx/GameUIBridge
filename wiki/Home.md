@@ -1,4 +1,4 @@
-<p align="center"><img src="https://raw.githubusercontent.com/TiNYsx/GameUIBridge/main/docs/spigot/banner.png" alt="GameUI Bridge"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/TiNYsx/GameUIBridge/main/docs/spigot/v2/banner.png" alt="GameUI Bridge"></p>
 
 **GameUI Bridge** lets [GameUI](https://builtbybit.com/resources/gameui-zero-delay-cursor-guis-and-hud.120765/) screens use other plugins' functions: claim a battle pass tier, hand in a quest, buy from a shop, summon a pet, dye a cosmetic. Players stay in the screen the whole time, with no chest menus and no chat commands.
 
