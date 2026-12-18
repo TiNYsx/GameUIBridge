@@ -1,45 +1,50 @@
-# GameUI Bridge — Wiki
+<p align="center"><img src="https://raw.githubusercontent.com/TiNYsx/GameUIBridge/main/docs/spigot/banner.png" alt="GameUI Bridge"></p>
 
-**GameUI Bridge** is a library plugin for [GameUI](https://www.spigotmc.org/) screen makers. GameUI can only show what other
-plugins give to PlaceholderAPI, and only click what they allow with commands. Many plugins keep their important parts
-inside their own chest menus: claiming a battle pass tier, handing in a quest item, buying a shop item with its real data,
-dyeing a cosmetic…
+**GameUI Bridge** lets [GameUI](https://builtbybit.com/resources/gameui-zero-delay-cursor-guis-and-hud.120765/) screens use other plugins' functions: claim a battle pass tier, hand in a quest, buy from a shop, summon a pet, dye a cosmetic. Players stay in the screen the whole time, with no chest menus and no chat commands.
 
-The bridge opens those parts up:
+> [!IMPORTANT]
+> GameUI Bridge is **not an official GameUI plugin**. It's a free add-on made by tinysx. Please get GameUI from its [official page](https://builtbybit.com/resources/gameui-zero-delay-cursor-guis-and-hud.120765/), and report GameUI Bridge issues [here](https://github.com/TiNYsx/GameUIBridge/issues), not to the GameUI team.
 
-- **Placeholders** `%gub_<module>_…%` — the information a screen needs (tier states, quest progress, prices, ownership…).
-- **Commands** `/gub <module> …` — the actions, run **as the player** through each plugin's own API, with that plugin's
-  own checks, prices, limits and messages. No console commands needed.
+**Download:** [SpigotMC](https://www.spigotmc.org/resources/gameuibridge-let-gameui-use-cosmetics-battlepass-etc-function.141536/)
 
-One module per plugin. A module only loads when its plugin is installed; the only hard requirement is PlaceholderAPI.
+## How it works
 
-## Pages
+- **Placeholders** `%gub_<module>_…%` give a screen the information it needs: tier states, quest progress, prices, ownership.
+- **Commands** `/gub <module> …` do the actions **as the player**, through each plugin's own API, with that plugin's own checks, prices and messages. Screens don't need `consoleCommands`.
 
-| Page | What's in it |
+Each supported plugin has its own module, which loads only when that plugin is installed. PlaceholderAPI is the only plugin you must have.
+
+## Get started
+
+1. [Installation](Installation): requirements, install, and how to check it works.
+2. [Using it in a screen](Using-it-in-a-screen): placeholders and commands inside a GameUI screen, with examples.
+3. [Configuration](Configuration): `config.yml` explained.
+4. [Commands and permissions](Commands-and-permissions): `/gub`, permissions, and what each action checks.
+
+## Modules
+
+| Page | What it adds |
 |---|---|
-| [Installation](Installation) | Requirements, install, check that it works |
-| [Using it in a screen](Using-it-in-a-screen) | How placeholders and commands fit in a GameUI screen, with examples |
-| [Configuration](Configuration) | `config.yml` explained |
-| [Commands and permissions](Commands-and-permissions) | `/gub`, admin commands, permission nodes |
-| **Modules** | |
-| [BattlePass](BattlePass) | Click to claim, claim all, unlock premium, tier states, quest progress |
-| [Jobs Reborn](Jobs) | The player's job quests with objectives, progress and time left |
-| [O'DailyQuests](ODailyQuests) | Hand in delivery (GET) quests, quest states |
-| [EconomyShopGUI](EconomyShopGUI) | Buy / sell through ESGUI's own rules, prices, stock |
+| [BattlePass](BattlePass) | Claim, claim all, unlock premium, tier states, quest progress |
+| [Jobs Reborn](Jobs) | Job quests with progress and time left, job points |
+| [O'DailyQuests](ODailyQuests) | Hand in delivery quests, quest states |
+| [EconomyShopGUI](EconomyShopGUI) | Buy / sell with ESGUI's own rules, prices, stock |
 | [MCPets](MCPets) | Summon / send back as the player, ownership |
-| [DailyRewards](DailyRewards) | Ready / premium states that don't depend on the language file |
-| [CosmeticsCore](CosmeticsCore) | Dye from a palette, owned / worn / colour |
+| [DailyRewards](DailyRewards) | Ready / premium states that work in any language |
+| [CosmeticsCore](CosmeticsCore) | Dye from a palette, owned / worn / colour, syncs its resource pack into GameUI |
 | [HMCCosmetics](HMCCosmetics) | Dye in one step, owned / worn |
+| [Player preview](Player-preview) | The player's own model with their worn cosmetics, inside a screen |
 | [Permissions](Permissions) | `%gub_perm_<alias>%` for permission checks |
-| [FAQ and troubleshooting](FAQ) | Common questions |
 
-## Supported versions
+Need help? Read the [FAQ](FAQ) first.
 
-| Plugin | Tested version |
+## Tested on
+
+| Plugin | Version |
 |---|---|
-| Paper | 26.3 (works on 1.21.11+, Java 21) |
+| Paper | 26.3 (Java 21) |
 | GameUI | 0.0.35.1 |
-| PlaceholderAPI | 2.11.6+ |
+| PlaceholderAPI | 2.12.3 |
 | BattlePass (AdvancedPlugins) | 5.0.12 |
 | Jobs Reborn | 5.2.6.7 |
 | O'DailyQuests | 3.0.14 |
@@ -49,5 +54,4 @@ One module per plugin. A module only loads when its plugin is installed; the onl
 | CosmeticsCore | 1.3.16 |
 | HMCCosmetics | 2.9.2 |
 
-Plugins not listed (BankPlus, BetterRTP, MythicCosmetics, PlayerPoints…) already work in GameUI with their own
-commands and placeholders, so they need no module.
+BankPlus, BetterRTP, MythicCosmetics and PlayerPoints work in GameUI with their own commands and placeholders, so they don't need a module.
