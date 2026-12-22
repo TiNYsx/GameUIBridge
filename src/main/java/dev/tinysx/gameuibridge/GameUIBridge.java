@@ -18,6 +18,7 @@ public final class GameUIBridge extends JavaPlugin {
     @Override
     public void onEnable() {
         saveDefaultConfig();
+        updateConfig();
         applyPackSettings();
         // A module is only created when its plugin is installed: its class refers to that plugin's API,
         // which would not load on a server without it.
@@ -73,6 +74,32 @@ public final class GameUIBridge extends JavaPlugin {
         } catch (Throwable t) {   // e.g. a plugin version with a different API
             getLogger().warning("Could not load the " + plugin + " module: " + t);
         }
+    }
+
+    /** config.yml layout version. 2: the profile picture's tested view (3/4, facing the viewer) */
+    private static final int CONFIG_VERSION = 2;
+
+    /** Bukkit never overwrites an existing config.yml, so an update brings no new defaults by itself. Configs from
+     *  an older version (no config-version) get the profile picture's current defaults; config.yml is copied to
+     *  config.v1.yml first. Everything else the owner set stays as it is. */
+    private void updateConfig() {
+        int v = getConfig().getInt("config-version", 1);
+        if (v >= CONFIG_VERSION) return;
+        var def = getConfig().getDefaults();
+        try {
+            java.io.File f = new java.io.File(getDataFolder(), "config.yml");
+            java.nio.file.Files.copy(f.toPath(), new java.io.File(getDataFolder(), "config.v" + v + ".yml").toPath(),
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        } catch (Exception e) {
+            getLogger().warning("Could not back up config.yml: " + e);
+        }
+        String sec = "modules.preview.profile";
+        if (def != null && def.isConfigurationSection(sec)) {
+            for (String k : def.getConfigurationSection(sec).getKeys(false)) getConfig().set(sec + "." + k, def.get(sec + "." + k));
+        }
+        getConfig().set("config-version", CONFIG_VERSION);
+        saveConfig();
+        getLogger().info("config.yml updated to version " + CONFIG_VERSION + ": profile picture set to the default view (old file: config.v" + v + ".yml).");
     }
 
     /** preview-settings.yml, shipped by a screen pack next to config.yml: its values replace config.yml's (in memory only). */

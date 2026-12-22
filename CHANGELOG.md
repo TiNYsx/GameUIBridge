@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1 — 2026-12-22
+- Profile picture: a config.yml made by an older version is updated by itself to the tested view (3/4, facing the viewer:
+  yaw 45, tilt 0, feet-below 0.65). The old file is kept as `config.v1.yml`; other settings are not changed.
+- `config-version` added to config.yml.
+
 ## 1.0.0 — 2026-12-16
 First public release.
 - bStats metrics (plugin id 36116): server count, active modules, GameUI version. Owners can opt out in plugins/bStats/config.yml.

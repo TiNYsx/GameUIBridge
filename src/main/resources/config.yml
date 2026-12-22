@@ -91,3 +91,6 @@ messages:
   shop-to-many-items: "<red>You can't trade that many at once."
   shop-display-item: "<red>This item can't be traded."
   shop-item-error: "<red>This shop item is broken - tell a staff member."
+
+# Layout version of this file (GameUIBridge updates older files by itself; don't change it).
+config-version: 2
