@@ -8,7 +8,13 @@ import me.gypopo.economyshopgui.objects.shops.ShopSection;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.OfflinePlayer;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.HandlerList;
+import org.bukkit.event.Listener;
+import me.gypopo.economyshopgui.api.events.PreTransactionEvent;
 
 import java.util.List;
 import java.util.Locale;
@@ -25,7 +31,7 @@ import static dev.tinysx.gameuibridge.util.Text.*;
  * {@code <item>} is {@code <section>.<item id>} (e.g. {@code Blocks.stone}) or ESGUI's full path
  * ({@code Blocks.page1.items.stone}).
  */
-public final class EconomyShopModule implements BridgeModule {
+public final class EconomyShopModule implements BridgeModule, Listener {
 
     private GameUIBridge plugin;
 
@@ -34,7 +40,25 @@ public final class EconomyShopModule implements BridgeModule {
     @Override public String requiredPlugin() { return "EconomyShopGUI"; }
 
     @Override
-    public void enable(GameUIBridge plugin) { this.plugin = plugin; }
+    public void enable(GameUIBridge plugin) {
+        this.plugin = plugin;
+        Bukkit.getPluginManager().registerEvents(this, plugin);
+    }
+
+    @Override
+    public void disable() { HandlerList.unregisterAll(this); }
+
+    /** The buy being made by /gub shop buy (server thread only). */
+    private ShopItem buying;
+
+    /** ESGUI 7.3.4's purchaseItem(...) API never works out the price: it charges 0 and skips the balance check.
+     *  For our own buys, the price is set here before ESGUI checks the balance and withdraws it. */
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onPreTransaction(PreTransactionEvent e) {
+        if (buying == null || e.getShopItem() != buying || e.getPrice() > 0) return;
+        if (!e.getTransactionType().name().contains("BUY")) return;
+        e.setPrice(buying.getBuyPrice(e.getPlayer()) * e.getAmount());
+    }
 
     @Override
     public String placeholder(OfflinePlayer player, String params) {
@@ -69,8 +93,14 @@ public final class EconomyShopModule implements BridgeModule {
         }
         // checkPermissions, checkRequirements, fit the inventory + max buy/sell, ESGUI's own messages - like its shop menu.
         // (The 3-argument API call skips the permission and requirement checks: never use it here.)
-        TransactionResult r = buy ? EconomyShopGUIHook.purchaseItem(player, item, amount, true, true, true, true)
-                : EconomyShopGUIHook.sellItem(player, item, amount, true, true, true, true);
+        TransactionResult r;
+        if (buy) {
+            buying = item;
+            try { r = EconomyShopGUIHook.purchaseItem(player, item, amount, true, true, true, true); }
+            finally { buying = null; }
+        } else {
+            r = EconomyShopGUIHook.sellItem(player, item, amount, true, true, true, true);
+        }
         String result = r.getResult().name();
         if (result.startsWith("SUCCESS")) {
             msg(player, buy ? "shop-bought" : "shop-sold", String.valueOf(r.getAmount()));
