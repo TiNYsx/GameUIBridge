@@ -17,6 +17,22 @@ modules:
   cosmeticscore: { enabled: true, sync-pack: true }
   hmccosmetics: { enabled: true }
   mcpets: { enabled: true }
+  # The active pet's own animated 3D model (BetterModel) on screens with an element id gub_pet_model.
+  # Pet -> its MythicMob -> the model the mob's skills put on it (model{m=...}). Needs BetterModel and MCPets.
+  pet-model:
+    enabled: true
+    fill: 0.8          # share of the box height the model takes
+    feet: 0.1          # feet this share of the box height above its bottom
+    animation: idle    # animation to play ('' = none)
+    yaw: 0             # extra turn (degrees); 0 = facing the viewer
+    view-distance: 6   # how far from the camera the model is drawn (1-7.5 blocks), size comes from fill
+    calibration: 0.741 # measured: drawn height / DisplayPinMath height
+    feet-correction: 0.283 # measured: feet are drawn this share of the model height above the given point
+    offset-x: 0
+    offset-y: 0
+    clip: true         # cut the model at the box
+    height-blocks: 2.0 # model height when its .bbmodel is not in plugins/BetterModel/models
+    models: {}         # pet id -> model name, for pets whose mob has no model{} skill
   dailyrewards: { enabled: true }
   # Player preview: your own model with the worn cosmetics, on any screen that has an element with id gub_preview.
   # /gub preview refresh (after wearing a cosmetic) and /gub preview turn

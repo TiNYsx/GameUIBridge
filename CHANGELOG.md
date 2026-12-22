@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2 — 2026-12-22
+- Pet model: the active MCPets pet's own BetterModel model, animated, on any screen with an element `gub_pet_model`
+  (pinned with GameUI's DisplayPinApi, only the viewer sees it, cut at the box). Pet -> its MythicMob -> the model
+  its `model{m=...}` skill uses. `%gub_petmodel_shown%` = yes while it is shown. Settings: `modules.pet-model`.
+  Needs BetterModel; without it the screens keep their pictures.
+
 ## 1.0.1 — 2026-12-22
 - Profile picture: a config.yml made by an older version is updated by itself to the tested view (3/4, facing the viewer:
   yaw 45, tilt 0, feet-below 0.65). The old file is kept as `config.v1.yml`; other settings are not changed.

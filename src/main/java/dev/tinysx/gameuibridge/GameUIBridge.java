@@ -32,6 +32,7 @@ public final class GameUIBridge extends JavaPlugin {
         add(found, "MCPets", MCPetsModule::new);
         add(found, "DailyRewards", DailyRewardsModule::new);
         add(found, "GameUI", PreviewModule::new);
+        add(found, "BetterModel", PetModelModule::new);
         add(found, null, PermissionModule::new);
         add(found, null, PlayerInfoModule::new);
         modules = new ModuleManager(this, found);
