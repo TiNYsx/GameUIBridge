@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.3 — 2026-12-23
+- Item light: items on GameUI screens are drawn at their real texture colour. GameUI's item shader darkens flat
+  items to about 74%; a small shader extension brightens screen items only (world items are not changed).
+  Settings: `modules.item-light` (factor 1.36).
+- Pet icons: each MCPets pet's BetterModel model is written as a GameUI item (`GameUI/contents/items/gub_pet_<pet>.bbmodel`)
+  at server start, so pet lists show the real model, sharp, in place of a picture. `%gub_petmodel_icon_<pet>%` = yes
+  while the icon exists. Settings: `modules.pet-model.icons`, `icon-yaw`.
+- Pet model: faces the viewer by default (fixed turn, `yaw: 0`), whichever way the player looks.
+
 ## 1.0.2 — 2026-12-22
 - Pet model: the active MCPets pet's own BetterModel model, animated, on any screen with an element `gub_pet_model`
   (pinned with GameUI's DisplayPinApi, only the viewer sees it, cut at the box). Pet -> its MythicMob -> the model

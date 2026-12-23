@@ -55,6 +55,8 @@ public final class PetModelModule implements BridgeModule, Listener {
     /** model height (blocks) and lowest point, per model name, from the .bbmodel */
     private final Map<String, double[]> sizes = new HashMap<>();
     private BukkitTask ticker;
+    /** pets whose model is in GameUI's contents/items as gub_pet_<pet id> (an ITEM element can show it) */
+    private final Set<String> icons = new HashSet<>();
 
     @Override public String id() { return "petmodel"; }
     @Override public String configKey() { return "pet-model"; }
@@ -67,6 +69,7 @@ public final class PetModelModule implements BridgeModule, Listener {
         Bukkit.getPluginManager().registerEvents(this, plugin);
         readMobModels();
         registerClips();
+        icons.clear(); icons.addAll(EARLY_ICONS);
         // the pet can change while the screen is open (summon / send back): look every half second
         ticker = Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 10L, 10L);
     }
@@ -84,6 +87,7 @@ public final class PetModelModule implements BridgeModule, Listener {
     public String placeholder(OfflinePlayer player, String params) {
         if (player == null) return null;
         if (params.equalsIgnoreCase("shown")) return shown.containsKey(player.getUniqueId()) ? "yes" : "no";
+        if (params.toLowerCase(Locale.ROOT).startsWith("icon_")) return icons.contains(params.substring(5).toLowerCase(Locale.ROOT)) ? "yes" : "no";
         return null;
     }
 
@@ -163,7 +167,7 @@ public final class PetModelModule implements BridgeModule, Listener {
             // the dummy stands near the viewer (the pin draws it on the screen wherever it is), facing them
             Location at = p.getLocation().clone();
             at.setPitch(0);
-            at.setYaw(at.getYaw() + (float) c.getDouble("yaw", 0));   // pinned: the rig faces the viewer at the player's own yaw
+            at.setYaw((float) c.getDouble("yaw", 0));   // a pinned rig shows its world turn whatever way the player looks: yaw 0 faces the viewer
             DummyTracker tracker = renderer.create(BukkitAdapter.adapt(at), TrackerModifier.DEFAULT);
             tracker.scaler(kr.toxicity.model.api.tracker.ModelScaler.value(scale));
             Set<Integer> ids = new HashSet<>();
@@ -304,6 +308,127 @@ public final class PetModelModule implements BridgeModule, Listener {
         n = gui.getDisplayPinApi().registerClipWindow(x, y, w, h);
         clipWindows.put(key, n);
         return n;
+    }
+
+    /**
+     * Each pet's model as a GameUI item model, contents/items/gub_pet_<pet id>.bbmodel, so screens can show the real
+     * model standing still (ITEM itemId gub_pet_<pet id>) instead of a picture. Written before GameUI builds its pack
+     * (first tick); the model is moved and scaled into the box item models may use and turned to face the viewer.
+     */
+    /** pets written in onLoad (before GameUI reads its contents folder) */
+    private static final Set<String> EARLY_ICONS = new HashSet<>();
+
+    /** GameUIBridge.onLoad: before any plugin enables, so GameUI's first pack has the models */
+    public static void writeIconModelsEarly(GameUIBridge plugin) {
+        PetModelModule m = new PetModelModule();
+        m.plugin = plugin;
+        if (!new File(plugin.getDataFolder().getParentFile(), "BetterModel").isDirectory()) return;
+        m.readMobModels();
+        m.writeIconModels();
+        EARLY_ICONS.clear(); EARLY_ICONS.addAll(m.icons);
+    }
+
+    private void writeIconModels() {
+        icons.clear();
+        if (!cfg().getBoolean("icons", true)) return;
+        File out = new File(plugin.getDataFolder().getParentFile(), "GameUI/contents/items");
+        File models = new File(plugin.getDataFolder().getParentFile(), "BetterModel/models");
+        try {
+            for (var pe : petMobs().entrySet()) {          // MCPets loads its pets after us: read its files
+                String id = pe.getKey();
+                String set = cfg().getString("models." + id);
+                String model = set != null && !set.isBlank() ? set : mobModels.getOrDefault(pe.getValue().toLowerCase(Locale.ROOT), pe.getValue());
+                if (model == null) continue;
+                File src = findModel(models, model);
+                if (src == null) continue;
+                var json = com.google.gson.JsonParser.parseString(Files.readString(src.toPath())).getAsJsonObject();
+                fitBox(json);
+                var display = new com.google.gson.JsonObject(); var gui = new com.google.gson.JsonObject(); var rot = new com.google.gson.JsonArray();
+                rot.add(0); rot.add(180 + cfg().getDouble("icon-yaw", 0)); rot.add(0);
+                gui.add("rotation", rot); display.add("gui", gui); json.add("display", display);
+                String text = json.toString();
+                out.mkdirs();
+                File dst = new File(out, "gub_pet_" + id.toLowerCase(Locale.ROOT) + ".bbmodel");
+                if (!dst.isFile() || !Files.readString(dst.toPath()).equals(text)) Files.writeString(dst.toPath(), text);
+                icons.add(id.toLowerCase(Locale.ROOT));
+            }
+            if (!icons.isEmpty()) plugin.getLogger().info("Pet icon models in GameUI/contents/items: " + icons);
+        } catch (Throwable t) {
+            plugin.getLogger().warning("Could not write the pet icon models: " + t);
+        }
+    }
+
+    /** pet id -> MythicMob, from MCPets' pet files */
+    private Map<String, String> petMobs() {
+        Map<String, String> out = new LinkedHashMap<>();
+        File dir = new File(plugin.getDataFolder().getParentFile(), "MCPets/Pets");
+        if (!dir.isDirectory()) return out;
+        try (var files = Files.walk(dir.toPath())) {
+            files.filter(f -> f.toString().endsWith(".yml")).sorted().forEach(f -> {
+                var y = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(f.toFile());
+                String id = y.getString("Id"), mob = y.getString("MythicMob");
+                if (id != null && mob != null) out.put(id, mob);
+            });
+        } catch (Exception ignored) {}
+        return out;
+    }
+
+    private static File findModel(File dir, String name) {
+        if (!dir.isDirectory()) return null;
+        try (var files = Files.walk(dir.toPath())) {
+            return files.filter(f -> f.getFileName().toString().equalsIgnoreCase(name + ".bbmodel")).map(java.nio.file.Path::toFile).findFirst().orElse(null);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** move/scale every cube into the [-16, 32] box item models may use (as tools/pets_models.py fit_box) */
+    private static void fitBox(com.google.gson.JsonObject d) {
+        var els = d.getAsJsonArray("elements");
+        if (els == null) return;
+        double[] mn = {1e9, 1e9, 1e9}, mx = {-1e9, -1e9, -1e9};
+        for (var e : els) {
+            var o = e.getAsJsonObject();
+            if (!o.has("from") || !o.has("to")) continue;
+            double inf = o.has("inflate") ? o.get("inflate").getAsDouble() : 0;
+            for (int i = 0; i < 3; i++) {
+                double a = o.getAsJsonArray("from").get(i).getAsDouble(), b = o.getAsJsonArray("to").get(i).getAsDouble();
+                mn[i] = Math.min(mn[i], Math.min(a, b) - inf); mx[i] = Math.max(mx[i], Math.max(a, b) + inf);
+            }
+        }
+        double ext = Math.max(mx[0] - mn[0], Math.max(mx[1] - mn[1], mx[2] - mn[2]));
+        if (ext <= 0) return;
+        double k = Math.min(1.0, (48.0 - 1.0) / ext) * 0.9;        // rotated cubes can poke out: a little smaller
+        double[] c = {(mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, (mn[2] + mx[2]) / 2};
+        java.util.function.Consumer<com.google.gson.JsonObject> move = o -> {
+            for (String key : new String[]{"from", "to", "origin"}) {
+                if (!o.has(key) || !o.get(key).isJsonArray() || o.getAsJsonArray(key).size() != 3) continue;
+                var a = o.getAsJsonArray(key); var b = new com.google.gson.JsonArray();
+                for (int i = 0; i < 3; i++) b.add((a.get(i).getAsDouble() - c[i]) * k + 8.0);
+                o.add(key, b);
+            }
+            if (o.has("inflate")) o.addProperty("inflate", o.get("inflate").getAsDouble() * k);
+        };
+        for (var e : els) move.accept(e.getAsJsonObject());
+        if (d.has("groups") && d.get("groups").isJsonArray()) {
+            for (var g : d.getAsJsonArray("groups")) if (g.isJsonObject()) moveOrigin(g.getAsJsonObject(), c, k);
+        } else if (d.has("outliner") && d.get("outliner").isJsonArray()) {
+            for (var g : d.getAsJsonArray("outliner")) walk(g, c, k);
+        }
+    }
+
+    private static void moveOrigin(com.google.gson.JsonObject o, double[] c, double k) {
+        if (!o.has("origin") || !o.get("origin").isJsonArray() || o.getAsJsonArray("origin").size() != 3) return;
+        var a = o.getAsJsonArray("origin"); var b = new com.google.gson.JsonArray();
+        for (int i = 0; i < 3; i++) b.add((a.get(i).getAsDouble() - c[i]) * k + 8.0);
+        o.add("origin", b);
+    }
+
+    private static void walk(com.google.gson.JsonElement n, double[] c, double k) {
+        if (!n.isJsonObject()) return;
+        moveOrigin(n.getAsJsonObject(), c, k);
+        var ch = n.getAsJsonObject().get("children");
+        if (ch != null && ch.isJsonArray()) for (var x : ch.getAsJsonArray()) walk(x, c, k);
     }
 
     private ConfigurationSection cfg() {

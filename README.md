@@ -8,7 +8,7 @@
 ![Java](https://img.shields.io/badge/Java-21-orange?style=flat-square)
 ![GameUI](https://img.shields.io/badge/GameUI-0.0.35.1-8A2BE2?style=flat-square)
 ![PlaceholderAPI](https://img.shields.io/badge/PlaceholderAPI-required-brightgreen?style=flat-square)
-![Version](https://img.shields.io/badge/version-1.0.2-brightgreen?style=flat-square)
+![Version](https://img.shields.io/badge/version-1.0.3-brightgreen?style=flat-square)
 
 </div>
 

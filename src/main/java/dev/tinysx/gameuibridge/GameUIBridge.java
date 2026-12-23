@@ -16,6 +16,15 @@ public final class GameUIBridge extends JavaPlugin {
     private ModuleManager modules;
 
     @Override
+    public void onLoad() {
+        saveDefaultConfig();
+        // pet models as GameUI item models: written before GameUI reads contents/ and builds its pack
+        if (getConfig().getBoolean("modules.pet-model.enabled", true)) {
+            try { PetModelModule.writeIconModelsEarly(this); } catch (Throwable t) { getLogger().warning("Pet icon models: " + t); }
+        }
+    }
+
+    @Override
     public void onEnable() {
         saveDefaultConfig();
         updateConfig();
@@ -33,6 +42,7 @@ public final class GameUIBridge extends JavaPlugin {
         add(found, "DailyRewards", DailyRewardsModule::new);
         add(found, "GameUI", PreviewModule::new);
         add(found, "BetterModel", PetModelModule::new);
+        add(found, "GameUI", ItemLightModule::new);
         add(found, null, PermissionModule::new);
         add(found, null, PlayerInfoModule::new);
         modules = new ModuleManager(this, found);
