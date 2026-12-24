@@ -16,6 +16,7 @@ import java.util.Locale;
 /**
  * Player values screens need, so a screen pack works without downloading PlaceholderAPI expansions
  * (vault, player, statistic, checkitem):
+ *   %gub_p_name%           the player's name                 (= %player_name%)
  *   %gub_p_money%          Vault balance, plain number      (= %vault_eco_balance%)
  *   %gub_p_money_short%    35.7K / 1.2M                      (= %vault_eco_balance_formatted%)
  *   %gub_p_joined%         first join date                   (= %player_first_played_formatted%)
@@ -37,6 +38,7 @@ public final class PlayerInfoModule implements BridgeModule {
         if (player == null) return "";
         String p = params.toLowerCase(Locale.ROOT);
         switch (p) {
+            case "name": { String n = player.getName(); return n == null ? "" : n; }
             case "money": { double b = balance(player); return b == Math.rint(b) ? String.valueOf((long) b) : String.valueOf(b); }
             case "money_short": return shortNumber(balance(player));
             case "joined": {

@@ -5,6 +5,8 @@
   model turns with its cosmetics, and every opening starts at the default view again. GameUI only follows a held
   mouse button on screens that have a turnable `PLAYER` element, so add a tiny one placed off the screen (README).
   Settings: `modules.preview.drag`, `drag-speed`, `modules.preview.profile.drag`, `drag-speed`.
+- New placeholder `%gub_p_name%`: the player's name (works with GameUI's @target), so screens don't need
+  PlaceholderAPI's Player expansion for `%player_name%`.
 
 ## 1.0.3 — 2026-12-23
 - Item light: items on GameUI screens are drawn at their real texture colour. GameUI's item shader darkens flat
