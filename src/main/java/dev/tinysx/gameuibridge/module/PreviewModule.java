@@ -70,7 +70,8 @@ public final class PreviewModule implements BridgeModule, Listener {
      * and move; the model turns by how far the cursor moved (drag-speed = degrees per canvas px, modules.preview.drag /
      * profile.drag). Cosmetics are attached to the model and turn with it. Every opening starts at the default view
      * again (the model is spawned new). GameUI only follows a held mouse button on screens that have a turnable
-     * PLAYER element, so a screen with a draggable preview needs one (it can be tiny and hidden behind the art).
+     * PLAYER element, so a screen with a draggable preview needs one (tiny, placed off the screen: a PLAYER is drawn
+     * over the art at any layer).
      */
     private void registerDrag() {
         // GameUI's DragApi may not be ready while plugins enable: register a moment later (and say so)

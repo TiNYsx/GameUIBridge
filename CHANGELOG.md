@@ -3,7 +3,7 @@
 ## 1.0.4 — 2026-12-24
 - Player preview / profile picture: drag to turn. Hold the left mouse button on the model and move left / right; the
   model turns with its cosmetics, and every opening starts at the default view again. GameUI only follows a held
-  mouse button on screens that have a turnable `PLAYER` element, so add a small hidden one (README).
+  mouse button on screens that have a turnable `PLAYER` element, so add a tiny one placed off the screen (README).
   Settings: `modules.preview.drag`, `drag-speed`, `modules.preview.profile.drag`, `drag-speed`.
 
 ## 1.0.3 — 2026-12-23

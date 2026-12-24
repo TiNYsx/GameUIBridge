@@ -125,12 +125,12 @@ Placeholders start with `%gub_<module>_…%`, commands with `/gub <module> …`.
 
 Both can be turned by dragging (hold the left mouse button on the model and move; cosmetics turn with it, every opening
 starts at the default view). GameUI only follows a held mouse button on screens that have a turnable `PLAYER` element,
-so add one to the screen (it can be tiny and hidden behind the art):
+so add one to the screen. A PLAYER is drawn over the art at any layer, so put a tiny one far above the screen:
 ```yaml
   - type: PLAYER
     id: gub_drag_helper
     player: '%player_name%'
-    position: { x: 960, y: 540 }
+    position: { x: 960, y: 2600 }
     size: { width: 8, height: 16 }
     layer: 0
     turnable: true
