@@ -97,7 +97,7 @@ public final class PreviewModule implements BridgeModule, Listener {
                         if (d == null || s == null || b == null || !s.handle().alive()) return;
                         ConfigurationSection c = b[4] == 1 ? cfg().getConfigurationSection("profile") : cfg();
                         double speed = c == null ? 0.6 : c.getDouble("drag-speed", 0.6);
-                        float yaw = (float) (d[1] - (x - d[0]) * speed);
+                        float yaw = (float) (d[1] + (x - d[0]) * speed);   // the model turns the way the mouse moves
                         s.yaw()[0] = yaw;
                         try { s.handle().setYaw(yaw, 1); } catch (Throwable ignored) {}
                     }
