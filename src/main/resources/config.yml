@@ -53,6 +53,8 @@ modules:
     feet: 0.15          # where the feet stand, from the bottom of the box (share of its height)
     offset-x: 0
     offset-y: 0
+    drag: true          # hold the left mouse button on the model and move to turn it round (cosmetics turn with it)
+    drag-speed: 0.6     # degrees per canvas px of mouse movement (each opening starts at the default view again)
     debug: false        # log the box position when a preview spawns (for placing it)
     slots:              # where each kind of cosmetic sits: offset x y z (blocks), scale, yaw (degrees)
                         # place them live in game with /gub preview set <slot> <x> <y> <z> <scale> [yaw] (admin)
@@ -69,6 +71,8 @@ modules:
       height: 1.5         # model height, as a share of the gub_profile box height
       feet-below: 0.65    # how far the feet go below the bottom of the box (share of its height)
       yaw: 45             # turn (degrees) after facing the camera: 0 = straight at the viewer
+      drag: true          # hold the left mouse button on the picture and move to turn the player round
+      drag-speed: 0.6     # degrees per canvas px of mouse movement (each opening starts at yaw again)
       tilt: 0             # tilt towards the camera (degrees); 0 = off (the 3/4 view)
       tilt-axis: 0        # turns the tilt axis (degrees) if the tilt leans sideways instead of towards the camera
       tilt-offsets: true  # keep the parts joined while tilting (false if the parts fly apart)

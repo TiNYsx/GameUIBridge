@@ -123,6 +123,20 @@ Placeholders start with `%gub_<module>_…%`, commands with `/gub <module> …`.
 | `gub_preview` | The player's own model wearing their cosmetics (CosmeticsCore, HMCCosmetics or MythicCosmetics). `/gub preview refresh` after wearing one, `/gub preview turn` to turn around. |
 | `gub_profile` | A profile picture: the player from the waist up, facing the camera, cut at the screen's scroll window. |
 
+Both can be turned by dragging (hold the left mouse button on the model and move; cosmetics turn with it, every opening
+starts at the default view). GameUI only follows a held mouse button on screens that have a turnable `PLAYER` element,
+so add one to the screen (it can be tiny and hidden behind the art):
+```yaml
+  - type: PLAYER
+    id: gub_drag_helper
+    player: '%player_name%'
+    position: { x: 960, y: 540 }
+    size: { width: 8, height: 16 }
+    layer: 0
+    turnable: true
+```
+Settings: `modules.preview.drag`, `drag-speed` (and `modules.preview.profile.drag`, `drag-speed`).
+
 See [wiki/Player-preview.md](wiki/Player-preview.md).
 
 📖 **Full documentation: [wiki/](wiki/Home.md)** (every command, placeholder and a ready-to-copy screen example per plugin).

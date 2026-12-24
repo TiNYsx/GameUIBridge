@@ -47,6 +47,11 @@ public final class PreviewModule implements BridgeModule, Listener {
     private final Map<UUID, Shown> shown = new HashMap<>();
     /** clip windows registered for gub_profile boxes, by "x,y,w,h" (GameUI bakes them into its resource pack) */
     private final Map<String, Integer> clipWindows = new HashMap<>();
+    /** profile boxes on screen now, by viewer: x, y, w, h (canvas px, y up) - where a drag turns the model */
+    private final Map<UUID, double[]> profileBox = new HashMap<>();
+    /** a drag in progress, by viewer: start x, model yaw at the start */
+    private final Map<UUID, double[]> dragging = new HashMap<>();
+    private org.bukkit.scheduler.BukkitTask dragTask;
 
     @Override public String id() { return "preview"; }
     @Override public String configKey() { return "preview"; }
@@ -57,11 +62,63 @@ public final class PreviewModule implements BridgeModule, Listener {
         this.plugin = plugin;
         Bukkit.getPluginManager().registerEvents(this, plugin);
         registerProfileClips();
+        registerDrag();
+    }
+
+    /**
+     * Turn the model by dragging (GameUI DragHandler): hold the left mouse button on the gub_preview / gub_profile box
+     * and move; the model turns by how far the cursor moved (drag-speed = degrees per canvas px, modules.preview.drag /
+     * profile.drag). Cosmetics are attached to the model and turn with it. Every opening starts at the default view
+     * again (the model is spawned new). GameUI only follows a held mouse button on screens that have a turnable
+     * PLAYER element, so a screen with a draggable preview needs one (it can be tiny and hidden behind the art).
+     */
+    private void registerDrag() {
+        // GameUI's DragApi may not be ready while plugins enable: register a moment later (and say so)
+        dragTask = Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            try {
+                var api = GameUIApiProvider.find().map(GameUIApiProvider::getDragApi).orElse(null);
+                if (api == null) { plugin.getLogger().warning("Preview drag: GameUI has no DragApi"); return; }
+                api.addDragHandler(new dev.hexacore.gameui.api.drag.DragHandler() {
+                    @Override public boolean canHandle(Player p, dev.hexacore.gameui.api.item.AbstractDisplayItem item, double x, double y) {
+                        double[] b = profileBox.get(p.getUniqueId()); Shown s = shown.get(p.getUniqueId());
+                        if (b == null || s == null || !s.handle().alive()) return false;
+                        ConfigurationSection c = b[4] == 1 ? cfg().getConfigurationSection("profile") : cfg();
+                        if (c != null && !c.getBoolean("drag", true)) return false;
+                        boolean in = inBox(b, x, y) || inBox(b, x, 1080 - y);
+                        if (cfg().getBoolean("debug", false)) plugin.getLogger().info("drag? x=" + x + " y=" + y + " box " + b[0] + "," + b[1] + " in=" + in);
+                        return in;
+                    }
+                    @Override public void onStart(Player p, dev.hexacore.gameui.api.item.AbstractDisplayItem item, double x, double y) {
+                        Shown s = shown.get(p.getUniqueId());
+                        if (s != null) dragging.put(p.getUniqueId(), new double[]{x, s.yaw()[0]});
+                    }
+                    @Override public void onDrag(Player p, dev.hexacore.gameui.api.item.AbstractDisplayItem item, double x, double y) {
+                        double[] d = dragging.get(p.getUniqueId()); Shown s = shown.get(p.getUniqueId()); double[] b = profileBox.get(p.getUniqueId());
+                        if (d == null || s == null || b == null || !s.handle().alive()) return;
+                        ConfigurationSection c = b[4] == 1 ? cfg().getConfigurationSection("profile") : cfg();
+                        double speed = c == null ? 0.6 : c.getDouble("drag-speed", 0.6);
+                        float yaw = (float) (d[1] - (x - d[0]) * speed);
+                        s.yaw()[0] = yaw;
+                        try { s.handle().setYaw(yaw, 1); } catch (Throwable ignored) {}
+                    }
+                    @Override public void onEnd(Player p, dev.hexacore.gameui.api.item.AbstractDisplayItem item) { dragging.remove(p.getUniqueId()); }
+                    @Override public int getPriority() { return 100; }
+                });
+                plugin.getLogger().info("Preview drag handler registered");
+            } catch (Throwable t) {
+                plugin.getLogger().warning("Preview drag: " + t);
+            }
+        }, 20L);
+    }
+
+    private static boolean inBox(double[] b, double x, double y) {
+        return Math.abs(x - b[0]) <= b[2] / 2 && Math.abs(y - b[1]) <= b[3] / 2;
     }
 
     @Override
     public void disable() {
         HandlerList.unregisterAll(this);
+        if (dragTask != null) dragTask.cancel();
         for (Shown s : shown.values()) despawn(s);
         shown.clear();
     }
@@ -180,6 +237,7 @@ public final class PreviewModule implements BridgeModule, Listener {
         if (handle == null) return;
         Shown s = new Shown(screen, handle, new float[]{yaw});
         shown.put(p.getUniqueId(), s);
+        profileBox.put(p.getUniqueId(), new double[]{box.getX(), box.getY(), box.getWidth(), box.getHeight(), 0});
         dress(p, s);
     }
 
@@ -244,6 +302,7 @@ public final class PreviewModule implements BridgeModule, Listener {
         if (handle == null) return;
         Shown s = new Shown(screen, handle, new float[]{yaw});
         shown.put(p.getUniqueId(), s);
+        profileBox.put(p.getUniqueId(), new double[]{box.getX(), box.getY(), box.getWidth(), box.getHeight(), 1});
         tilt(handle, c, yaw);
         if (c.getBoolean("cosmetics", true) && shownPlayer.isOnline()) dress(shownPlayer, s, p);
     }
@@ -397,6 +456,7 @@ public final class PreviewModule implements BridgeModule, Listener {
     }
 
     private void clear(Player p) {
+        profileBox.remove(p.getUniqueId()); dragging.remove(p.getUniqueId());
         Shown s = shown.remove(p.getUniqueId());
         if (s != null) despawn(s);
     }
