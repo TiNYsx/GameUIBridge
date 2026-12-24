@@ -7,6 +7,9 @@
   Settings: `modules.preview.drag`, `drag-speed`, `modules.preview.profile.drag`, `drag-speed`.
 - New placeholder `%gub_p_name%`: the player's name (works with GameUI's @target), so screens don't need
   PlaceholderAPI's Player expansion for `%player_name%`.
+- New command `/gub link <label> <value>`: sends the player "LABEL: value" in chat, clickable when the value is a
+  link (https://..., or a bare domain like example.com), plain text otherwise. For screen buttons showing a server's
+  links: `tellraw` with `open_url` throws on a value that is not a full URL.
 
 ## 1.0.3 — 2026-12-23
 - Item light: items on GameUI screens are drawn at their real texture colour. GameUI's item shader darkens flat

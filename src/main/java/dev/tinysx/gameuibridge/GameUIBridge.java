@@ -45,6 +45,7 @@ public final class GameUIBridge extends JavaPlugin {
         add(found, "GameUI", ItemLightModule::new);
         add(found, null, PermissionModule::new);
         add(found, null, PlayerInfoModule::new);
+        add(found, null, LinkModule::new);
         modules = new ModuleManager(this, found);
         modules.enableAll();
         new BridgeExpansion(this, modules).register();
